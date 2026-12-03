@@ -170,7 +170,7 @@ header p{margin:4px 0 14px;color:var(--mute)}
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT" hidden>
 <form class="gate-card" id="gateF" novalidate>
 <p class="gate-k">Before your first match</p>
-<h2 id="gateT">Sign your Manchester United contract</h2>
+<h2 id="gateT">Sign your <span class="nw">Manchester United</span> contract to start</h2>
 <p class="gate-sub">No account or password needed. Your name and country could appear on the leaderboard.</p>
 <label for="gN">Name <span class="req">required</span></label>
 <input id="gN" maxlength="20" autocomplete="nickname" required>
@@ -447,9 +447,11 @@ button.pri:hover{background:#c22015}
 @media(max-width:600px){.sub{gap:4px}.sub button{font-size:14px;padding:6px 2px;min-width:0}.sq.lb th:nth-child(4),.sq.lb td:nth-child(4){display:none}}
 .gate{position:fixed;inset:0;z-index:50;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
 .gate[hidden]{display:none}
-.gate-card{background:#151515;border-top:5px solid var(--red);border-radius:14px;width:min(460px,100%);padding:22px 20px;box-shadow:0 24px 60px #000;display:flex;flex-direction:column;margin:auto}
+.gate-card{background:#151515;border-top:5px solid var(--red);border-radius:14px;width:min(580px,100%);padding:22px 20px;box-shadow:0 24px 60px #000;display:flex;flex-direction:column;margin:auto}
 .gate-k{margin:0;color:var(--y);font-weight:700;font-size:14px}
-.gate-card h2{font-size:clamp(26px,6vw,32px);margin:4px 0 6px}
+.gate-card h2{font-size:clamp(22px,5.4vw,28px);margin:4px 0 6px;line-height:1.15;text-wrap:wrap}
+@media(min-width:620px){#gateT{white-space:nowrap}}
+.nw{white-space:nowrap}
 .gate-sub{margin:0 0 10px;color:var(--mute);font-size:15px}
 .gate-card label{font-weight:700;font-size:14px;margin:12px 0 6px;display:flex;justify-content:space-between}
 .gate-card label:has(.opt){justify-content:flex-start;gap:6px}
