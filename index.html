@@ -374,7 +374,7 @@ const me=i=>U.sent&&U.rank===i+1;
 const pod=LB.rows.slice(0,3).map((r,i)=>{const v=verdict(r);return`<div class="pod p${i+1}${me(i)?' me':''}"><span class="pod-medal">${i+1}</span>${me(i)?'<span class="you">You</span>':''}<div class="pod-pts"><b>${+r.points}</b><small>pts</small></div>${lbWho(r)}<span class="pill ${v[0]}" title="${esc(v[2])}">${v[1]}</span>${r.bestWin?`<span class="pod-best">Best win ${esc(r.bestWin)}</span>`:''}</div>`});
 const order=pod.length===3?[pod[1],pod[0],pod[2]]:pod;
 const rest=LB.rows.slice(3).map((r,k)=>{const i=k+3,v=verdict(r);return`<li class="${me(i)?'me':''}"><span class="lb-rk">${i+1}</span><span class="lb-who">${lbWho(r)}${me(i)?'<span class="you">You</span>':''}</span><span class="lb-mid"><span class="pill ${v[0]}">${v[1]}</span><small>${esc(v[2])}${r.bestWin?' · best '+esc(r.bestWin):''}</small></span><span class="lb-pts"><b>${+r.points}</b><small>pts</small></span></li>`}).join('');
-return head+`<div class="podium">${order.join('')}</div>`+(rest?`<ol class="lb-list">${rest}</ol>`:`<p class="lb-empty small">Only ${LB.rows.length} manager${LB.rows.length>1?'s':''} on the board so far. Plenty of room at the top.</p>`)}
+return head+`<div class="podium"${pod.length<3?` style="grid-template-columns:repeat(${pod.length},minmax(0,1fr));max-width:${pod.length*34}%;margin:0 auto"`:''}>${order.join('')}</div>`+(rest?`<ol class="lb-list">${rest}</ol>`:`<p class="lb-empty small">Only ${LB.rows.length} manager${LB.rows.length>1?'s':''} on the board so far. Plenty of room at the top.</p>`)}
 function cl(v){return Math.max(0,Math.min(100,v))}
 function poi(l){const L=Math.exp(-l);let k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1}
 /* ---------- DAILY ATTEMPTS ---------- */
