@@ -167,6 +167,24 @@ header p{margin:4px 0 14px;color:var(--mute)}
 </section>
 
 </main>
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT" hidden>
+<form class="gate-card" id="gateF" novalidate>
+<p class="gate-k">Before your first match</p>
+<h2 id="gateT">Sign in as the new United manager</h2>
+<p class="gate-sub">No account or password. Your name and country appear on the leaderboard.</p>
+<label for="gN">Name <span class="req">required</span></label>
+<input id="gN" maxlength="20" autocomplete="nickname" required>
+<label for="gC">Country <span class="req">required</span></label>
+<select id="gC" required><option value="">Choose your country</option></select>
+<label for="gX">X username <span class="opt">optional</span></label>
+<div class="gx"><span>@</span><input id="gX" maxlength="15" autocomplete="off" inputmode="text" placeholder="yourhandle"></div>
+<label for="gE">Email <span class="opt">optional</span></label>
+<input id="gE" type="email" maxlength="80" autocomplete="email" placeholder="you@example.com">
+<p class="gate-note">Only used for The Sportzine newsletter. No spam, unsubscribe any time. Never shown on the leaderboard.</p>
+<p class="gate-err" id="gErr" role="alert"></p>
+<button class="pri gate-go" type="submit">Start managing</button>
+</form>
+</div>
 <p class="foot">Unofficial fan game. Not affiliated with or endorsed by Manchester United or the Premier League. Made by <a href="https://thesportzine.com" style="color:inherit">The Sportzine</a>.</p>
 </div>
 
@@ -254,7 +272,7 @@ $('muShL').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const id=+b.da
 $('muSheet').classList.add('on')}
 $('muShX').onclick=()=>$('muSheet').classList.remove('on');$('muSheet').onclick=e=>{if(e.target.id==='muSheet')$('muSheet').classList.remove('on')};
 function muDraw(){const tb=table(),pos=tb.findIndex(x=>x.t==='Man United')+1,me=tb[pos-1],left=25-U.rd,safe=tb[16].pts;
-let h=`<div class="mu-top"><div><b>${me.pts}</b><small>points</small></div><div><b class="${pos>=18?'mu-red':''}">${pos}${['th','st','nd','rd'][pos%10<4&&Math.floor(pos/10)!==1?pos%10:0]}</b><small>in the table</small></div><div><b>${left}</b><small>games left</small></div><div><b style="color:var(--y)">${Math.max(0,safe-me.pts+(pos>17?1:0))}</b><small>${pos>17?'points to safety':'points above 18th'}</small></div></div>`;
+let h=(PROFILE?`<p class="mgr">Manager: <b>${esc(PROFILE.name)}</b>${PROFILE.country?' · '+esc(PROFILE.country):''} <button id="mgrEdit" class="linkbtn">Edit</button></p>`:'')+`<div class="mu-top"><div><b>${me.pts}</b><small>points</small></div><div><b class="${pos>=18?'mu-red':''}">${pos}${['th','st','nd','rd'][pos%10<4&&Math.floor(pos/10)!==1?pos%10:0]}</b><small>in the table</small></div><div><b>${left}</b><small>games left</small></div><div><b style="color:var(--y)">${Math.max(0,safe-me.pts+(pos>17?1:0))}</b><small>${pos>17?'points to safety':'points above 18th'}</small></div></div>`;
 if(pos<=17)h=h.replace(/<b style="color:var\(--y\)">\d+<\/b>/,`<b style="color:var(--y)">${me.pts-tb[17].pts}</b>`);
 const meters=[['Morale',U.mo],['Board confidence',U.bo]].map(([k,v])=>`<div class="meter"><small>${k} · ${Math.round(v)}</small><div><i style="width:${v}%;background:${v<25?'var(--r)':v<50?'var(--y)':'var(--w)'}"></i></div></div>`).join('');
 h+=`<div class="meters" style="grid-template-columns:repeat(2,minmax(0,1fr))">${meters}</div>`;
@@ -265,7 +283,7 @@ else if(U.view==='table'){h+=`<table class="sq tbl"><tr><th class="n">#</th><th>
 else{
 if(U.last){const L=U.last;h+=`<div class="res-card"><small class="chip">Full time</small><div class="sc" style="color:${L.r==='W'?'var(--w)':L.r==='L'?'#ff8a8a':'#fff'}">${L.home?'United '+L.a+'–'+L.b+' '+esc(L.nm):esc(L.nm)+' '+L.b+'–'+L.a+' United'}</div><ul>${L.goals.length?'<li>⚽ '+L.goals.map(esc).join(', ')+'</li>':''}${L.inj.length?'<li>Injured: '+L.inj.map(esc).join(', ')+'</li>':''}${L.subs.length?'<li>Replaced in your XI: '+L.subs.map(esc).join(', ')+'</li>':''}</ul></div>`}
 if(U.over){const m={safe:['United are safe!',`You finished ${pos}th on ${me.pts} points. Old Trafford breathes again.`],down:['Relegated.',`United finished ${pos}th on ${me.pts} points: their first relegation since 1974.`],sacked:['You have been sacked.','The board lost patience before the end of the season.']}[U.over];
-const bw=bestWin();h+=`<div class="ev"><h3 style="font-size:30px">${m[0]}</h3><p>${m[1]}${bw?' Best win: '+esc(bw)+'.':''}</p>${LB_URL?(U.sent?`<p class="lb-ok">Saved to the leaderboard${U.rank?`: you're <b>#${U.rank}</b>`:''}.</p>`:`<form id="lbF" class="lbf"><label for="lbN">Put your name on the leaderboard</label><div class="row"><input id="lbN" maxlength="20" autocomplete="nickname" required placeholder="Your name" value="${esc(lbName())}"><button type="submit" ${LB.busy?'disabled':''}>${LB.busy?'Saving…':'Submit score'}</button></div>${LB.err?`<p class="lb-err">${esc(LB.err)}</p>`:''}</form>`):''}<button id="muR">Try again</button></div>`;if(LB_URL)h+=lbHtml()}
+const bw=bestWin();h+=`<div class="ev"><h3 style="font-size:30px">${m[0]}</h3><p>${m[1]}${bw?' Best win: '+esc(bw)+'.':''}</p>${LB_URL?(U.sent?`<p class="lb-ok">Saved to the leaderboard${U.rank?`: you're <b>#${U.rank}</b>`:''}.</p>`:`<div class="lbf"><button id="lbGo" class="lbgo" ${LB.busy?'disabled':''}>${LB.busy?'Saving…':'Add my score to the leaderboard as '+esc(PROFILE?PROFILE.name:'')}</button>${LB.err?`<p class="lb-err">${esc(LB.err)}</p>`:''}</div>`):''}<button id="muR">Try again</button></div>`;if(LB_URL)h+=lbHtml()}
 else if(U.pend){const e=U.pend;h+=`<div class="ev"><h3 style="font-size:24px">${esc(e[0])}</h3><p>${esc(e[1])}</p><div class="row"><button data-c="0">${esc(e[2][0])}</button><button data-c="1">${esc(e[3][0])}</button></div></div>`}
 else{const[d,nm,home]=FIX[U.rd],[att,def]=muStrength();
 h+=`<div class="fx"><div><small class="chip">Game ${U.rd+1} of 25 · ${d} · ${home?'Old Trafford':'Away'}</small><h3>${home?'United vs '+esc(nm):esc(nm)+' vs United'}</h3></div><small class="chip">Opponent ${OPP[nm]} · your attack ${Math.round(att)} · defence ${Math.round(def)}</small></div>
@@ -284,7 +302,7 @@ q('[data-f]').forEach(b=>b.onclick=()=>{U.form=b.dataset.f;muAuto();muDraw()});
 q('[data-m]').forEach(b=>b.onclick=()=>{U.ment=b.dataset.m;muDraw()});
 q('[data-pr]').forEach(b=>b.onclick=()=>{U.press=b.dataset.pr;muDraw()});
 q('[data-c]').forEach(b=>b.onclick=()=>muChoose(+b.dataset.c));
-const A=$('muAuto');if(A)A.onclick=()=>{muAuto();muDraw()};const K=$('muKO');if(K)K.onclick=muPlay;const R=$('muR');if(R)R.onclick=muNew;q('[data-v=lb]').forEach(b=>b.addEventListener('click',lbLoad));const F=$('lbF');if(F)F.onsubmit=e=>{e.preventDefault();lbSubmit($('lbN').value)}}
+const A=$('muAuto');if(A)A.onclick=()=>{muAuto();muDraw()};const K=$('muKO');if(K)K.onclick=muPlay;const R=$('muR');if(R)R.onclick=muNew;q('[data-v=lb]').forEach(b=>b.addEventListener('click',lbLoad));const G=$('lbGo');if(G)G.onclick=()=>{if(!PROFILE)return gateOpen(()=>lbSubmit());lbSubmit()};const ME=$('mgrEdit');if(ME)ME.onclick=()=>gateOpen()}
 /* ---------- LEADERBOARD ---------- */
 const LB_URL='https://script.google.com/macros/s/AKfycbzDwYfvgCjWqzsPhLMMiNFLNb7p2nCezS_7CgumC48Z6J9pacrBch9EP7vTQaRRCEXK2A/exec';
 const LB={rows:null,err:null,busy:false};
@@ -293,11 +311,10 @@ function bestWin(){const b=U.best;return b?`${b.a}–${b.b} vs ${b.nm} (${b.home
 function lbName(){try{return localStorage.getItem('mufc-name')||''}catch(e){return''}}
 function lbLoad(){if(!LB_URL||LB.busy)return;LB.busy=true;LB.err=null;muDraw();
 fetch(LB_URL).then(r=>r.json()).then(d=>{LB.rows=Array.isArray(d)?d:[]}).catch(()=>{LB.err='Could not load the leaderboard. Try again in a moment.'}).finally(()=>{LB.busy=false;muDraw()})}
-function lbSubmit(raw){const name=String(raw).replace(/[<>]/g,'').replace(/\s+/g,' ').trim().slice(0,20);if(!name||LB.busy||U.sent)return;
-try{localStorage.setItem('mufc-name',name)}catch(e){}
+function lbSubmit(){if(!PROFILE||LB.busy||U.sent)return;const name=PROFILE.name;
 const me=table().find(x=>x.t==='Man United'),pos=table().findIndex(x=>x.t==='Man United')+1;
 LB.busy=true;LB.err=null;muDraw();
-fetch(LB_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({name,points:me.pts,position:pos,outcome:U.over,gd:me.gd,bestWin:bestWin(),played:U.rd})})
+fetch(LB_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({name,country:PROFILE.country,x:PROFILE.x||'',points:me.pts,position:pos,outcome:U.over,gd:me.gd,bestWin:bestWin(),played:U.rd})})
 .then(r=>r.json()).then(d=>{if(!d.ok)throw new Error(d.error||'rejected');U.sent=true;U.rank=d.rank||null;LB.rows=d.top||LB.rows;if(typeof gtag==='function')gtag('event','leaderboard_submit',{points:me.pts})})
 .catch(e=>{LB.err='Could not save your score. Please try again.'}).finally(()=>{LB.busy=false;muDraw()})}
 function lbHtml(){const head=`<h3 class="lb-t">Leaderboard</h3><p class="chip">Most points at the end of the season. Ties go to goal difference.</p>`;
@@ -305,9 +322,29 @@ if(LB.err&&!LB.rows)return head+`<p class="lb-err">${esc(LB.err)}</p>`;
 if(!LB.rows){if(!LB.busy)setTimeout(lbLoad,0);return head+`<p class="chip">Loading…</p>`}
 if(!LB.rows.length)return head+`<p class="chip">No scores yet. Finish a season to be the first.</p>`;
 const fin=r=>r.outcome==='sacked'?`Sacked after ${+r.played} games`:r.outcome==='down'?`Relegated (${ord(+r.position)})`:`Safe (${ord(+r.position)})`;
-return head+`<table class="sq lb"><tr><th class="n">#</th><th>Manager</th><th class="n">Pts</th><th>Finish</th><th>Best win</th></tr>${LB.rows.map((r,i)=>`<tr${U.sent&&U.rank===i+1?' class="me"':''}><td class="n">${i+1}</td><td>${esc(r.name)}</td><td class="n"><b>${+r.points}</b></td><td>${esc(fin(r))}</td><td>${esc(r.bestWin||'–')}</td></tr>`).join('')}</table>`}
+return head+`<table class="sq lb"><tr><th class="n">#</th><th>Manager</th><th class="n">Pts</th><th>Finish</th><th>Best win</th></tr>${LB.rows.map((r,i)=>`<tr${U.sent&&U.rank===i+1?' class="me"':''}><td class="n">${i+1}</td><td class="lbm">${esc(r.name)}${r.country||r.x?`<small>${esc(r.country||'')}${r.country&&r.x?' · ':''}${r.x?`<a href="https://x.com/${encodeURIComponent(r.x)}" target="_blank" rel="noopener nofollow">@${esc(r.x)}</a>`:''}</small>`:''}</td><td class="n"><b>${+r.points}</b></td><td>${esc(fin(r))}</td><td>${esc(r.bestWin||'–')}</td></tr>`).join('')}</table>`}
 function cl(v){return Math.max(0,Math.min(100,v))}
 function poi(l){const L=Math.exp(-l);let k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1}
+/* ---------- PLAYER PROFILE ---------- */
+const ISO='AF AL DZ AD AO AG AR AM AU AT AZ BS BH BD BB BY BE BZ BJ BT BO BA BW BR BN BG BF BI KH CM CA CV CF TD CL CN CO KM CG CD CR CI HR CU CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FJ FI FR GA GM GE DE GH GR GD GT GN GW GY HT HN HK HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI XK KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MR MU MX FM MD MC MN ME MA MZ MM NA NR NP NL NZ NI NE NG KP MK NO OM PK PW PS PA PG PY PE PH PL PT PR QA RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SK SI SB SO ZA KR SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TO TT TN TR TM TV UG UA AE GB US UY UZ VU VA VE VN YE ZM ZW'.split(' ');
+const COUNTRIES=(()=>{let dn=null;try{dn=new Intl.DisplayNames(['en'],{type:'region'})}catch(e){}
+const l=ISO.map(c=>dn?dn.of(c):c).concat(['England','Scotland','Wales','Northern Ireland']);return[...new Set(l)].sort((a,b)=>a.localeCompare(b))})();
+let PROFILE=null;try{PROFILE=JSON.parse(localStorage.getItem('mufc-profile')||'null')}catch(e){}
+let gateThen=null;
+(()=>{const sel=$('gC');sel.insertAdjacentHTML('beforeend',COUNTRIES.map(c=>`<option>${esc(c)}</option>`).join(''))})();
+function gateOpen(then){gateThen=then||null;const g=$('gate');
+if(PROFILE){$('gN').value=PROFILE.name;$('gC').value=PROFILE.country;$('gX').value=PROFILE.x||'';$('gE').value=PROFILE.email||''}
+$('gErr').textContent='';g.hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$('gN').focus(),30)}
+function gateClose(){$('gate').hidden=true;document.body.style.overflow=''}
+$('gateF').onsubmit=e=>{e.preventDefault();
+const name=$('gN').value.replace(/[<>"'`]/g,'').replace(/\s+/g,' ').trim().slice(0,20),country=$('gC').value,x=$('gX').value.trim().replace(/^@+/,''),email=$('gE').value.trim();
+const err=!name?'Please enter your name.':!country?'Please choose your country.':(x&&!/^[A-Za-z0-9_]{1,15}$/.test(x))?'X usernames use only letters, numbers and _ (up to 15).':(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))?'That email address doesn’t look right.':'';
+if(err){$('gErr').textContent=err;return}
+const isNew=!PROFILE;PROFILE={name,country,x,email};try{localStorage.setItem('mufc-profile',JSON.stringify(PROFILE))}catch(e){}
+if(LB_URL)fetch(LB_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'player',name,country,x,email})}).catch(()=>{});
+if(typeof gtag==='function')gtag('event',isNew?'profile_created':'profile_updated',{has_email:!!email,has_x:!!x});
+gateClose();muDraw();const t=gateThen;gateThen=null;if(t)t()};
+if(!PROFILE)gateOpen();
 muNew();
 
 }
@@ -378,6 +415,26 @@ button.pri:hover{background:#c22015}
 .lb-t{font-size:26px;margin:18px 0 4px}
 .sq.lb tr.me td{background:#da291c66;font-weight:700}
 @media(max-width:600px){.sub{gap:4px}.sub button{font-size:14px;padding:6px 2px;min-width:0}.sq.lb th:nth-child(4),.sq.lb td:nth-child(4){display:none}}
+.gate{position:fixed;inset:0;z-index:50;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.gate[hidden]{display:none}
+.gate-card{background:#151515;border-top:5px solid var(--red);border-radius:14px;width:min(460px,100%);padding:22px 20px;box-shadow:0 24px 60px #000;display:flex;flex-direction:column;margin:auto}
+.gate-k{margin:0;color:var(--y);font-weight:700;font-size:14px}
+.gate-card h2{font-size:clamp(26px,6vw,32px);margin:4px 0 6px}
+.gate-sub{margin:0 0 10px;color:var(--mute);font-size:15px}
+.gate-card label{font-weight:700;font-size:14px;margin:12px 0 6px;display:flex;justify-content:space-between}
+.gate-card .req{color:#ff8a80;font-weight:600;font-size:12px}.gate-card .opt{color:var(--mute);font-weight:400;font-size:12px}
+.gate-card input,.gate-card select{font:16px Barlow,sans-serif;width:100%;min-height:46px;padding:10px 12px;border-radius:10px;border:2px solid #3a3a3a;background:#0b0b0b;color:#fff}
+.gate-card input:focus,.gate-card select:focus{border-color:var(--y);outline:none}
+.gx{display:flex;align-items:center;border:2px solid #3a3a3a;border-radius:10px;background:#0b0b0b}
+.gx span{padding:0 4px 0 12px;color:var(--mute)}.gx input{border:0!important;padding-left:2px}
+.gx:focus-within{border-color:var(--y)}
+.gate-note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.gate-err{color:#ff8a80;font-weight:600;min-height:1.2em;margin:10px 0 4px}
+.gate-go{width:100%;font-size:18px;min-height:50px}
+.mgr{margin:0 0 10px;color:var(--mute);font-size:14px}.mgr b{color:#fff}
+.linkbtn{border:0;background:none;color:var(--y);text-decoration:underline;padding:0 4px;min-height:0;font-size:14px}
+.lbgo{background:#111;color:#fff;border-color:#111;width:100%}
+.lbm small{display:block;color:var(--mute);font-size:12px;font-weight:400}.lbm small a{color:var(--y)}
 .foot a{color:#fff}
 .ad{margin:16px 0 0;min-height:0;overflow:hidden}
 .board .ad{margin:18px 0 6px}

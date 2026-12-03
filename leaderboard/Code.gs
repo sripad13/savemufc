@@ -11,11 +11,18 @@
  * 4. Put that URL in LB_URL in index.html.
  *
  * Scores land in a "Scores" tab. Delete a row there to remove a score.
+ * Player sign-ups (name, country, X, email) land in a private "Players" tab.
+ * Emails are never returned by the web app.
+ *
+ * After editing: Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy.
+ * That keeps the same URL.
  */
 
 const SHEET_NAME = 'Scores';
 const TOP_N = 50;
-const HEADERS = ['time', 'name', 'points', 'position', 'outcome', 'gd', 'bestWin', 'played'];
+const HEADERS = ['time', 'name', 'points', 'position', 'outcome', 'gd', 'bestWin', 'played', 'country', 'x'];
+const PLAYERS_SHEET = 'Players';
+const PLAYER_HEADERS = ['time', 'name', 'country', 'x', 'email'];
 
 function sheet_() {
   const ss = SpreadsheetApp.getActive();
@@ -24,8 +31,40 @@ function sheet_() {
     sh = ss.insertSheet(SHEET_NAME);
     sh.appendRow(HEADERS);
     sh.setFrozenRows(1);
+  } else if (sh.getLastColumn() < HEADERS.length) {
+    sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
   }
   return sh;
+}
+
+function playersSheet_() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(PLAYERS_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(PLAYERS_SHEET);
+    sh.appendRow(PLAYER_HEADERS);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function cleanName_(v) { return String(v || '').replace(/[<>"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20); }
+function cleanCountry_(v) { const c = String(v || '').replace(/[<>"'`]/g, '').trim().slice(0, 40); return /^[A-Za-zÀ-ÿ .,&()'-]{2,40}$/.test(c) ? c : ''; }
+function cleanX_(v) { const x = String(v || '').trim().replace(/^@+/, ''); return /^[A-Za-z0-9_]{1,15}$/.test(x) ? x : ''; }
+
+function savePlayer_(d) {
+  const name = cleanName_(d.name), country = cleanCountry_(d.country), x = cleanX_(d.x);
+  const email = String(d.email || '').trim().slice(0, 80);
+  if (!name || !country) return json_({ ok: false, error: 'invalid player' });
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json_({ ok: false, error: 'invalid email' });
+  const cache = CacheService.getScriptCache();
+  const key = 'p:' + name.toLowerCase() + ':' + email.toLowerCase();
+  if (cache.get(key)) return json_({ ok: true });
+  cache.put(key, '1', 60);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(5000);
+  try { playersSheet_().appendRow([new Date(), name, country, x, email]); } finally { lock.releaseLock(); }
+  return json_({ ok: true });
 }
 
 function json_(obj) {
@@ -44,13 +83,15 @@ function rows_() {
       outcome: String(r[4]),
       gd: Number(r[5]),
       bestWin: String(r[6] || ''),
-      played: Number(r[7])
+      played: Number(r[7]),
+      country: String(r[8] || ''),
+      x: String(r[9] || '')
     }))
     .sort((a, b) => b.points - a.points || b.gd - a.gd || a.t - b.t);
 }
 
 function strip_(r) {
-  return { name: r.name, points: r.points, position: r.position, outcome: r.outcome, gd: r.gd, bestWin: r.bestWin, played: r.played };
+  return { name: r.name, country: r.country, x: r.x, points: r.points, position: r.position, outcome: r.outcome, gd: r.gd, bestWin: r.bestWin, played: r.played };
 }
 
 function doGet() {
@@ -60,9 +101,12 @@ function doGet() {
 function doPost(e) {
   let d;
   try { d = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: 'bad json' }); }
+  if (d.type === 'player') return savePlayer_(d);
 
   // Validate everything; the game can never produce values outside these ranges.
-  const name = String(d.name || '').replace(/[<>"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
+  const name = cleanName_(d.name);
+  const country = cleanCountry_(d.country);
+  const x = cleanX_(d.x);
   const points = Math.round(Number(d.points));
   const position = Math.round(Number(d.position));
   const gd = Math.round(Number(d.gd));
@@ -91,7 +135,7 @@ function doPost(e) {
   lock.waitLock(5000);
   try {
     const now = new Date();
-    sheet_().appendRow([now, name, points, position, outcome, gd, bestWin, played]);
+    sheet_().appendRow([now, name, points, position, outcome, gd, bestWin, played, country, x]);
     const all = rows_();
     const rank = all.findIndex(r => r.t === now.getTime() && r.name === name) + 1;
     return json_({ ok: true, rank: rank || null, top: all.slice(0, TOP_N).map(strip_) });
