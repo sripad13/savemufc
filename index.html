@@ -310,7 +310,7 @@ let h=(PROFILE?`<p class="mgr">Manager: <b>${esc(PROFILE.name)}</b>${PROFILE.cou
 if(pos<=17)h=h.replace(/<b style="color:var\(--y\)">\d+<\/b>/,`<b style="color:var(--y)">${me.pts-tb[17].pts}</b>`);
 const meters=[['Morale',U.mo],['Board confidence',U.bo]].map(([k,v])=>`<div class="meter"><small>${k} · ${Math.round(v)}</small><div><i style="width:${v}%;background:${v<25?'var(--r)':v<50?'var(--y)':'var(--w)'}"></i></div></div>`).join('');
 h+=`<div class="meters" style="grid-template-columns:repeat(2,minmax(0,1fr))">${meters}</div>`;
-h+=`<div class="sub">${[['match','Matchday'],['squad','Squad'],['table','Table']].concat(LB_URL?[['lb','Rankings']]:[]).map(([k,l])=>`<button data-v="${k}" aria-pressed="${U.view===k}">${l}</button>`).join('')}</div>`;
+h+=`<div class="sub">${[['match','Matchday'],['squad','Squad'],['table','Table']].concat(LB_URL?[['lb','Leaderboard']]:[]).map(([k,l])=>`<button data-v="${k}" aria-pressed="${U.view===k}">${l}</button>`).join('')}</div>`;
 if(U.view==='squad'){h+=`<table class="sq"><tr><th>Player</th><th>Pos</th><th class="n">Rating</th><th>Fitness</th><th class="n">Apps</th><th class="n">Goals</th></tr>${U.pl.map(p=>`<tr><td>${esc(p.n)}${p.inj?` <small class="mu-red">injured, ${injTxt(p)}</small>`:''}</td><td>${esc(roleTxt(p))}</td><td class="n">${p.r}</td><td><span class="fbar"><i style="width:${p.fit}%;background:${p.fit<60?'var(--r)':p.fit<80?'var(--y)':'var(--w)'}"></i></span> ${p.fit}</td><td class="n">${p.app}</td><td class="n">${p.g}</td></tr>`).join('')}</table>`}
 else if(U.view==='lb'){h+=lbHtml()}
 else if(U.view==='table'){h+=`<table class="sq tbl"><tr><th class="n">#</th><th>Team</th><th class="n">P</th><th class="n">GD</th><th class="n">Pts</th></tr>${tb.map((x,i)=>`<tr class="${x.t==='Man United'?'me':''} ${i>=17?'rz':''}"><td class="n">${i+1}</td><td>${esc(x.t)}</td><td class="n">${x.p}</td><td class="n">${x.gd>0?'+':''}${x.gd}</td><td class="n">${x.pts}</td></tr>`).join('')}</table><p class="chip">Bottom three are relegated. Other results are simulated from each team's rating.</p>`}
@@ -493,7 +493,10 @@ button.pri:hover{background:#c22015}
 .tsz-dd{flex-wrap:wrap}.tsz-menu{position:static;border:0;margin:6px 0 0;padding:0 0 0 10px;width:100%;display:none}.tsz-dd:hover .tsz-menu,.tsz-dd:focus-within .tsz-menu{display:none}.tsz-dd.open .tsz-menu{display:block}}
 .lb-ok{font-weight:600}.lb-err{color:#b00020;font-weight:600;margin:6px 0 0}
 .board .lb-err{color:#ff7a70}
-@media(max-width:600px){.sub{gap:4px}.sub button{font-size:14px;padding:6px 2px;min-width:0}}
+@media(max-width:600px){.sub{gap:4px}.sub button{font-size:14px;padding:6px 2px;min-width:0}
+.sub button{flex:1 1 auto;padding:6px 8px;white-space:nowrap}
+@media(max-width:360px){.sub button{font-size:13px;padding:6px 5px}}
+@media(max-width:340px){.sub{gap:3px}.sub button{font-size:12px;padding:6px 3px}}}
 .gate{position:fixed;inset:0;z-index:50;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
 .gate[hidden]{display:none}
 .gate-card{background:#151515;border-top:5px solid var(--red);border-radius:14px;width:min(580px,100%);padding:22px 20px;box-shadow:0 24px 60px #000;display:flex;flex-direction:column;margin:auto}
