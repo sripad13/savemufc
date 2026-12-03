@@ -358,12 +358,23 @@ const data=JSON.stringify(lbPayload('left'));U.sent=true;
 try{if(!navigator.sendBeacon(LB_URL,new Blob([data],{type:'text/plain;charset=utf-8'})))throw 0}catch(e){fetch(LB_URL,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:data}).catch(()=>{})}});
 // coming back with Back restores the page from memory; let the finished season save too
 addEventListener('pageshow',e=>{if(e.persisted&&U&&U.started&&!U.over)U.sent=false});
-function lbHtml(){const head=`<h3 class="lb-t">Leaderboard</h3><p class="chip">Most points at the end of the season. Ties go to goal difference.</p>`;
-if(LB.err&&!LB.rows)return head+`<p class="lb-err">${esc(LB.err)}</p>`;
-if(!LB.rows){if(!LB.busy)setTimeout(lbLoad,0);return head+`<p class="chip">Loading…</p>`}
-if(!LB.rows.length)return head+`<p class="chip">No scores yet. Finish a season to be the first.</p>`;
-const fin=r=>r.outcome==='left'?`Left after ${+r.played} games`:r.outcome==='sacked'?`Sacked after ${+r.played} games`:r.outcome==='down'?`Relegated (${ord(+r.position)})`:`Safe (${ord(+r.position)})`;
-return head+`<table class="sq lb"><tr><th class="n">#</th><th>Manager</th><th class="n">Pts</th><th>Finish</th><th>Best win</th></tr>${LB.rows.map((r,i)=>`<tr${U.sent&&U.rank===i+1?' class="me"':''}><td class="n">${i+1}</td><td class="lbm">${esc(r.name)}${r.country||r.x?`<small>${esc(r.country||'')}${r.country&&r.x?' · ':''}${r.x?`<a href="https://x.com/${encodeURIComponent(r.x)}" target="_blank" rel="noopener nofollow">@${esc(r.x)}</a>`:''}</small>`:''}</td><td class="n"><b>${+r.points}</b></td><td>${esc(fin(r))}</td><td>${esc(r.bestWin||'–')}</td></tr>`).join('')}</table>`}
+const FLAG_SPECIAL={'England':'🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}','Scotland':'🏴\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}','Wales':'🏴\u{E0067}\u{E0062}\u{E0077}\u{E006C}\u{E0073}\u{E007F}','Northern Ireland':'🇬🇧'};
+let FLAGS=null;
+function flag(country){if(!country)return'';if(FLAG_SPECIAL[country])return FLAG_SPECIAL[country];
+if(!FLAGS){FLAGS={};try{const dn=new Intl.DisplayNames(['en'],{type:'region'});ISO.forEach(c=>{FLAGS[dn.of(c)]=c})}catch(e){}}
+const c=FLAGS[country];return c?String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0))):''}
+function verdict(r){const p=ord(+r.position);
+return r.outcome==='safe'?['ok','Great escape',`Survived in ${p}`]:r.outcome==='down'?['down','Down they go',`Relegated in ${p}`]:r.outcome==='sacked'?['sack','Sacked',`Shown the door after ${+r.played} games`]:['left','Walked out',`Quit after ${+r.played} games`]}
+function lbWho(r){const f=flag(r.country);return`<span class="lb-name">${esc(r.name)}</span><span class="lb-from">${f?`<span class="lb-flag" aria-hidden="true">${f}</span>`:''}${esc(r.country||'')}${r.x?`${r.country?' · ':''}<a href="https://x.com/${encodeURIComponent(r.x)}" target="_blank" rel="noopener nofollow">@${esc(r.x)}</a>`:''}</span>`}
+function lbHtml(){const head=`<div class="lb-head"><h3 class="lb-t">The Great Escape</h3><p class="lb-sub">Who actually kept United up? Most points wins, goal difference settles ties. No pressure.</p></div>`;
+if(LB.err&&!LB.rows)return head+`<p class="lb-err">${esc(LB.err)} The leaderboard is having a moment.</p>`;
+if(!LB.rows){if(!LB.busy)setTimeout(lbLoad,0);return head+`<p class="lb-empty">Checking the dressing room…</p>`}
+if(!LB.rows.length)return head+`<div class="lb-empty"><b>Nobody's kept United up yet.</b><span>Be the first legend on this board.</span></div>`;
+const me=i=>U.sent&&U.rank===i+1;
+const pod=LB.rows.slice(0,3).map((r,i)=>{const v=verdict(r);return`<div class="pod p${i+1}${me(i)?' me':''}"><span class="pod-medal">${i+1}</span>${me(i)?'<span class="you">You</span>':''}<div class="pod-pts"><b>${+r.points}</b><small>pts</small></div>${lbWho(r)}<span class="pill ${v[0]}" title="${esc(v[2])}">${v[1]}</span>${r.bestWin?`<span class="pod-best">Best win ${esc(r.bestWin)}</span>`:''}</div>`});
+const order=pod.length===3?[pod[1],pod[0],pod[2]]:pod;
+const rest=LB.rows.slice(3).map((r,k)=>{const i=k+3,v=verdict(r);return`<li class="${me(i)?'me':''}"><span class="lb-rk">${i+1}</span><span class="lb-who">${lbWho(r)}${me(i)?'<span class="you">You</span>':''}</span><span class="lb-mid"><span class="pill ${v[0]}">${v[1]}</span><small>${esc(v[2])}${r.bestWin?' · best '+esc(r.bestWin):''}</small></span><span class="lb-pts"><b>${+r.points}</b><small>pts</small></span></li>`}).join('');
+return head+`<div class="podium">${order.join('')}</div>`+(rest?`<ol class="lb-list">${rest}</ol>`:`<p class="lb-empty small">Only ${LB.rows.length} manager${LB.rows.length>1?'s':''} on the board so far. Plenty of room at the top.</p>`)}
 function cl(v){return Math.max(0,Math.min(100,v))}
 function poi(l){const L=Math.exp(-l);let k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1}
 /* ---------- DAILY ATTEMPTS ---------- */
@@ -476,9 +487,7 @@ button.pri:hover{background:#c22015}
 .tsz-dd{flex-wrap:wrap}.tsz-menu{position:static;border:0;margin:6px 0 0;padding:0 0 0 10px;width:100%;display:none}.tsz-dd:hover .tsz-menu,.tsz-dd:focus-within .tsz-menu{display:none}.tsz-dd.open .tsz-menu{display:block}}
 .lb-ok{font-weight:600}.lb-err{color:#b00020;font-weight:600;margin:6px 0 0}
 .board .lb-err{color:#ff7a70}
-.lb-t{font-size:26px;margin:18px 0 4px}
-.sq.lb tr.me td{background:#da291c66;font-weight:700}
-@media(max-width:600px){.sub{gap:4px}.sub button{font-size:14px;padding:6px 2px;min-width:0}.sq.lb th:nth-child(4),.sq.lb td:nth-child(4){display:none}}
+@media(max-width:600px){.sub{gap:4px}.sub button{font-size:14px;padding:6px 2px;min-width:0}}
 .gate{position:fixed;inset:0;z-index:50;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
 .gate[hidden]{display:none}
 .gate-card{background:#151515;border-top:5px solid var(--red);border-radius:14px;width:min(580px,100%);padding:22px 20px;box-shadow:0 24px 60px #000;display:flex;flex-direction:column;margin:auto}
@@ -502,7 +511,6 @@ button.pri:hover{background:#c22015}
 .gate-go{width:100%;font-size:18px;min-height:50px}
 .mgr{margin:0 0 10px;color:var(--mute);font-size:14px}.mgr b{color:#fff}
 .linkbtn{border:0;background:none;color:var(--y);text-decoration:underline;padding:0 4px;min-height:0;font-size:14px}
-.lbm small{display:block;color:var(--mute);font-size:12px;font-weight:400}.lbm small a{color:var(--y)}
 .att{display:block;font-size:13px;color:var(--mute);margin-top:2px}
 .note-card h2{font-size:clamp(26px,6vw,34px);margin:4px 0 10px}
 .note-card .gate-sub b{color:#fff}
@@ -523,6 +531,33 @@ button.pri:hover{background:#c22015}
 .tsz-pop .ic{width:36px;height:36px;border-radius:8px;background:#1b1e25;display:grid;place-items:center;flex:none;color:#eeee22}
 .tsz-pop b{display:block;font-size:15px}.tsz-pop small{display:block;color:#9aa0aa;font-size:12.5px;margin-top:2px}
 @media(max-width:720px){.tsz-pop{position:fixed;top:68px;left:10px;right:10px;width:auto}}
+.lb-head{margin:18px 0 12px}.lb-t{font-size:34px;margin:0}
+.lb-sub{margin:4px 0 0;color:var(--mute);font-size:15px}
+.lb-empty{background:#0b0b0b;border:1px dashed #ffffff30;border-radius:14px;padding:22px;text-align:center;color:var(--mute)}
+.lb-empty b{display:block;color:#fff;font:800 24px/1.1 "Barlow Condensed",sans-serif;margin-bottom:4px}.lb-empty.small{padding:14px;margin-top:12px}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
+.pod{position:relative;background:#0b0b0b;border:1px solid #ffffff1a;border-radius:16px;padding:30px 10px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.pod.p1{padding-top:40px;border-color:#fbe12266;background:linear-gradient(180deg,#fbe12222,#0b0b0b 60%);box-shadow:0 10px 30px #fbe1221f}
+.pod.p2{border-color:#c9d1db55}.pod.p3{border-color:#d0884a55}
+.pod-medal{position:absolute;top:-16px;left:50%;transform:translateX(-50%);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:800 20px "Barlow Condensed",sans-serif;color:#111;box-shadow:0 4px 12px #0008}
+.p1 .pod-medal{background:#fbe122;width:44px;height:44px;top:-20px;font-size:24px}.p2 .pod-medal{background:#c9d1db}.p3 .pod-medal{background:#d0884a}
+.pod-pts b{font:800 46px/1 "Barlow Condensed",sans-serif}.p1 .pod-pts b{font-size:58px;color:#fbe122}.pod-pts small{margin-left:3px;color:var(--mute);font-weight:600}
+.lb-name{display:block;font-weight:700;font-size:16px;line-height:1.2;overflow-wrap:anywhere}
+.lb-from{display:block;font-size:12.5px;color:var(--mute);margin-top:2px;overflow-wrap:anywhere}.lb-from a{color:var(--y);text-decoration:none}
+.lb-flag{margin-right:5px}
+.pod-best{font-size:12px;color:var(--mute)}
+.pill{display:inline-block;font:700 11.5px/1 Barlow,sans-serif;letter-spacing:.2px;padding:5px 9px;border-radius:999px;white-space:nowrap}
+.pill.ok{background:#4cd07d26;color:#7fe3a4}.pill.down{background:#ff5a4f26;color:#ff8a80}.pill.sack{background:#ffffff1a;color:#e5e5e5}.pill.left{background:#fbe12220;color:#fbe122}
+.you{display:inline-block;background:var(--red);color:#fff;font:700 11px/1 Barlow,sans-serif;padding:4px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+.pod .you{position:absolute;top:10px;right:10px;margin:0}
+.lb-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px}
+.lb-list li{display:grid;grid-template-columns:34px minmax(0,1.3fr) minmax(0,1fr) 64px;align-items:center;gap:10px;background:#0b0b0b;border:1px solid #ffffff12;border-radius:12px;padding:10px 12px}
+.lb-list li.me{border-color:var(--red);background:#da291c1f}
+.lb-rk{font:800 22px "Barlow Condensed",sans-serif;color:var(--mute);text-align:center}
+.lb-mid{display:flex;flex-direction:column;align-items:flex-start;gap:4px}.lb-mid small{font-size:12px;color:var(--mute)}
+.lb-pts{text-align:right}.lb-pts b{font:800 28px/1 "Barlow Condensed",sans-serif}.lb-pts small{display:block;font-size:11px;color:var(--mute)}
+@media(max-width:600px){.podium{gap:6px}.pod{padding:26px 6px 10px}.pod.p1{padding-top:34px}.pod-pts b{font-size:36px}.p1 .pod-pts b{font-size:44px}.lb-name{font-size:14px}.pod-best{display:none}
+.lb-list li{grid-template-columns:28px minmax(0,1fr) 52px;grid-template-areas:"rk who pts" "rk mid pts";row-gap:6px}.lb-rk{grid-area:rk}.lb-who{grid-area:who}.lb-mid{grid-area:mid}.lb-pts{grid-area:pts}}
 .foot a{color:#fff}
 .ad{margin:16px 0 0;min-height:0;overflow:hidden}
 .board .ad{margin:18px 0 6px}
