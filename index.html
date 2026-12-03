@@ -398,6 +398,11 @@ const COUNTRIES=(()=>{let dn=null;try{dn=new Intl.DisplayNames(['en'],{type:'reg
 const l=ISO.map(c=>dn?dn.of(c):c).concat(['England','Scotland','Wales','Northern Ireland']);return[...new Set(l)].sort((a,b)=>a.localeCompare(b))})();
 let PROFILE=null;try{PROFILE=JSON.parse(localStorage.getItem('mufc-profile')||'null')}catch(e){}
 let gateThen=null;
+function profileSave(){try{localStorage.setItem('mufc-profile',JSON.stringify(PROFILE))}catch(e){}}
+// send the sign-up to the Sheet; retried on later visits until the Sheet confirms it
+function profileSync(){if(!LB_URL||!PROFILE||PROFILE.synced)return;const P=PROFILE;
+fetch(LB_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'player',name:P.name,country:P.country,x:P.x||'',email:P.email||''})})
+.then(r=>r.json()).then(d=>{if(d&&d.ok&&PROFILE===P){P.synced=true;profileSave()}}).catch(()=>{})}
 (()=>{const sel=$('gC');sel.insertAdjacentHTML('beforeend',COUNTRIES.map(c=>`<option>${esc(c)}</option>`).join(''))})();
 function gateOpen(then){gateThen=then||null;const g=$('gate');
 if(PROFILE){$('gN').value=PROFILE.name;$('gC').value=PROFILE.country;$('gX').value=PROFILE.x||'';$('gE').value=PROFILE.email||''}
@@ -407,11 +412,10 @@ $('gateF').onsubmit=e=>{e.preventDefault();
 const name=$('gN').value.replace(/[<>"'`]/g,'').replace(/\s+/g,' ').trim().slice(0,20),country=$('gC').value,x=$('gX').value.trim().replace(/^@+/,''),email=$('gE').value.trim();
 const err=!name?'Please enter your name.':!country?'Please choose your country.':(x&&!/^[A-Za-z0-9_]{1,15}$/.test(x))?'X usernames use only letters, numbers and _ (up to 15).':(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))?'That email address doesn’t look right.':'';
 if(err){$('gErr').textContent=err;return}
-const isNew=!PROFILE;PROFILE={name,country,x,email};try{localStorage.setItem('mufc-profile',JSON.stringify(PROFILE))}catch(e){}
-if(LB_URL)fetch(LB_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'player',name,country,x,email})}).catch(()=>{});
+const isNew=!PROFILE;PROFILE={name,country,x,email,synced:false};profileSave();profileSync();
 if(typeof gtag==='function')gtag('event',isNew?'profile_created':'profile_updated',{has_email:!!email,has_x:!!x});
 gateClose();muDraw();const t=gateThen;gateThen=null;if(t)t()};
-if(!PROFILE)gateOpen();
+if(!PROFILE)gateOpen();else profileSync();
 muNew();
 
 }
