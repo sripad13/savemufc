@@ -79,7 +79,7 @@ header p{margin:4px 0 14px;color:var(--mute)}
 </div>
 <header class="hero"><div class="wrap">
 <h1>Can you save Manchester United?</h1>
-<p class="intro">December 2026, and United sit 19th with just 8 points from 13 games. The club has turned to you: pick the XI, formation and tactics for each of the 25 real fixtures left and finish 17th or higher. Fall short of 30 points by gameweek 32 and the board will sack you.</p>
+<p class="intro">December 2026, and United sit 19th with just 8 points from 13 games. The club has turned to you: pick the XI, formation and tactics for each of the 25 real fixtures left and finish 17th or higher. Fall short of 30 points by gameweek 34 and the board will sack you.</p>
 <div class="ad">
 <!-- TheSportzine New -->
 <ins class="adsbygoogle"
@@ -286,7 +286,7 @@ const pos=table().findIndex(x=>x.t==='Man United')+1;
 U.bo=cl(U.bo+(r==='W'?6:r==='D'?1:-3)-(pos>=18&&U.rd>=10?1:0));
 if(r==='W'&&(!U.best||a-b>U.best.a-U.best.b||(a-b===U.best.a-U.best.b&&a>U.best.a)))U.best={a,b,nm,home};
 U.rd++;U.last={nm,home,a,b,r,goals,inj,subs:[]};U.log.unshift(`${r} ${home?'United '+a+'–'+b+' '+nm:nm+' '+b+'–'+a+' United'}`);
-if(U.rd===25)U.over=table().findIndex(x=>x.t==='Man United')<17?'safe':'down';else if(U.bo<=0)U.over='sacked';else if(U.rd===19&&table().find(x=>x.t==='Man United').pts<30)U.over='sacked32';
+if(U.rd===25)U.over=table().findIndex(x=>x.t==='Man United')<17?'safe':'down';else if(U.bo<=0)U.over='sacked';else if(U.rd===21&&table().find(x=>x.t==='Man United').pts<30)U.over='sackedGW';
 else if(U.rd%4===2&&U.ev.length)U.pend=U.ev.pop();
 if(U.over&&typeof gtag==='function')gtag('event','season_end',{outcome:U.over,points:table().find(x=>x.t==='Man United').pts});
 {const slots=FORM[U.form];U.xi.forEach((id,i)=>{if(id!=null&&U.pl[id].inj){const s=slots[i][0];let best=null,bv=-1e9;for(const p of U.pl){if(p.inj||U.xi.includes(p.id))continue;const v=effR(p,s)-(posPen(p,s)>0?8+posPen(p,s):0);if(v>bv){bv=v;best=p}}U.xi[i]=best?best.id:null;if(best)U.last.subs.push(short(U.pl[id].n)+' → '+short(best.n))}})}
@@ -316,7 +316,7 @@ else if(U.view==='lb'){h+=lbHtml()}
 else if(U.view==='table'){h+=`<table class="sq tbl"><tr><th class="n">#</th><th>Team</th><th class="n">P</th><th class="n">GD</th><th class="n">Pts</th></tr>${tb.map((x,i)=>`<tr class="${x.t==='Man United'?'me':''} ${i>=17?'rz':''}"><td class="n">${i+1}</td><td>${esc(x.t)}</td><td class="n">${x.p}</td><td class="n">${x.gd>0?'+':''}${x.gd}</td><td class="n">${x.pts}</td></tr>`).join('')}</table><p class="chip">Bottom three are relegated. Other results are simulated from each team's rating.</p>`}
 else{
 if(U.last){const L=U.last;h+=`<div class="res-card"><small class="chip">Full time</small><div class="sc" style="color:${L.r==='W'?'var(--w)':L.r==='L'?'#ff8a8a':'#fff'}">${L.home?'United '+L.a+'–'+L.b+' '+esc(L.nm):esc(L.nm)+' '+L.b+'–'+L.a+' United'}</div><ul>${L.goals.length?'<li>⚽ '+L.goals.map(esc).join(', ')+'</li>':''}${L.inj.length?'<li>Injured: '+L.inj.map(esc).join(', ')+'</li>':''}${L.subs.length?'<li>Replaced in your XI: '+L.subs.map(esc).join(', ')+'</li>':''}</ul></div>`}
-if(U.over){const m={safe:['United are safe!',`You finished ${pos}th on ${me.pts} points. Old Trafford breathes again.`],down:['Relegated.',`United finished ${pos}th on ${me.pts} points: their first relegation since 1974.`],sacked:['You have been sacked.','The board lost patience before the end of the season.'],sacked32:['You have been sacked.',`United had ${me.pts} points after gameweek 32. The board needed at least 30.`]}[U.over];
+if(U.over){const m={safe:['United are safe!',`You finished ${pos}th on ${me.pts} points. Old Trafford breathes again.`],down:['Relegated.',`United finished ${pos}th on ${me.pts} points: their first relegation since 1974.`],sacked:['You have been sacked.','The board lost patience before the end of the season.'],sackedGW:['You have been sacked.',`United had ${me.pts} points after gameweek 34. The board needed at least 30.`]}[U.over];
 const bw=bestWin();h+=`<div class="ev"><h3 style="font-size:30px">${m[0]}</h3><p>${m[1]}${bw?' Best win: '+esc(bw)+'.':''}</p>${LB_URL?(U.sent?`<p class="lb-ok">Your score is on the leaderboard${U.rank?`: you're <b>#${U.rank}</b>`:''}.</p>`:LB.err?`<p class="lb-err">${esc(LB.err)}</p><button id="lbRetry">Retry saving</button> `:`<p class="lb-ok">Saving your score…</p>`):''}${resultShare()}<button id="muR">${attLeft()>0?`Play again (${attLeft()} left today)`:'Play again'}</button></div>`;if(LB_URL)h+=lbHtml()}
 else if(U.pend){const e=U.pend;h+=`<div class="ev"><h3 style="font-size:24px">${esc(e[0])}</h3><p>${esc(e[1])}</p><div class="row"><button data-c="0">${esc(e[2][0])}</button><button data-c="1">${esc(e[3][0])}</button></div></div>`}
 else{const[d,nm,home]=FIX[U.rd],[att,def]=muStrength();
@@ -402,7 +402,7 @@ noteOpen(`<p class="gate-k">Daily limit reached</p><h2>You've used today's ${ATT
 (canBonus?`<p class="gate-sub">Post the game on X to unlock one more attempt right now.</p><blockquote class="xq">${esc(SHARE_TEXT)}</blockquote>${shareBtn('Post on X for 1 more attempt')}`:`<p class="gate-sub">You've unlocked all the extra attempts for today.</p>`)+
 `<p class="gate-note">New attempts unlock at midnight.</p><button class="note-x" id="noteX">Close</button>`);
 bindShare();$('noteX').onclick=noteClose}
-function sackOpen(){const tb=table(),me=tb.find(x=>x.t==='Man United'),why=U.over==='sacked32'?`United had only <b>${me.pts} points</b> after gameweek 32. The board's target was 30, and they have decided to make a change.`:`Results and morale collapsed, and the board ran out of patience with ${U.rd} games played.`;
+function sackOpen(){const tb=table(),me=tb.find(x=>x.t==='Man United'),why=U.over==='sackedGW'?`United had only <b>${me.pts} points</b> after gameweek 34. The board's target was 30, and they have decided to make a change.`:`Results and morale collapsed, and the board ran out of patience with ${U.rd} games played.`;
 noteOpen(`<p class="gate-k">Statement from the board</p><h2>You have been sacked</h2><p class="gate-sub">${why}</p><p class="gate-sub">Your ${me.pts} points ${LB_URL?'are being added to the leaderboard':'are your final total'}.</p>`+
 resultShare()+`<div class="note-row"><button class="pri" id="noteLb">See the leaderboard</button><button id="noteX">Close</button></div>`+
 (attLeft()>0?'':`<p class="gate-note">That was your last attempt today. Post the game on X to unlock another:</p>${att().bonus<ATT_MAX_BONUS?shareBtn('Post on X for 1 more attempt'):''}`));
