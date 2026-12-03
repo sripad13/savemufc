@@ -286,7 +286,7 @@ q('[data-pr]').forEach(b=>b.onclick=()=>{U.press=b.dataset.pr;muDraw()});
 q('[data-c]').forEach(b=>b.onclick=()=>muChoose(+b.dataset.c));
 const A=$('muAuto');if(A)A.onclick=()=>{muAuto();muDraw()};const K=$('muKO');if(K)K.onclick=muPlay;const R=$('muR');if(R)R.onclick=muNew;q('[data-v=lb]').forEach(b=>b.addEventListener('click',lbLoad));const F=$('lbF');if(F)F.onsubmit=e=>{e.preventDefault();lbSubmit($('lbN').value)}}
 /* ---------- LEADERBOARD ---------- */
-const LB_URL='';
+const LB_URL='https://script.google.com/macros/s/AKfycbzDwYfvgCjWqzsPhLMMiNFLNb7p2nCezS_7CgumC48Z6J9pacrBch9EP7vTQaRRCEXK2A/exec';
 const LB={rows:null,err:null,busy:false};
 const ord=n=>n+(['th','st','nd','rd'][n%10<4&&Math.floor(n%100/10)!==1?n%10:0]);
 function bestWin(){const b=U.best;return b?`${b.a}–${b.b} vs ${b.nm} (${b.home?'H':'A'})`:''}
