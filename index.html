@@ -270,7 +270,7 @@ function simOthers(opp){const left=25-U.rd;for(const t in U.tab){if(t==='Man Uni
 for(let k=0;k<n;k++){const r=(OPP[t]||78)-8,x=(r-74)/10,pw=Math.min(.75,Math.max(.12,.37+.17*x)),pd=.26,u=Math.random(),T=U.tab[t];
 if(u<pw){T[0]++;T[3]+=1+Math.floor(Math.random()*2)}else if(u<pw+pd)T[1]++;else{T[2]++;T[3]-=1+Math.floor(Math.random()*2)}}}}
 function scorer(){const c=[];FORM[U.form].forEach(([r],i)=>{const p=U.pl[U.xi[i]];if(p)for(let k=0;k<({GK:0,DF:1,MF:3,FW:6}[RG[r]]);k++)c.push(p)});return rnd(c)}
-function muPlay(){if(U.over||U.pend)return;if(U.xi.some(x=>x==null))return muToast('Fill every position first.');if(U.rd===0&&!U.started){if(attLeft()<=0)return limitOpen();attUse();U.started=true}
+function muPlay(){if(U.over||U.pend)return;if(U.xi.some(x=>x==null))return muToast('Fill every position first.');if(U.rd===0&&!U.started){if(!PROFILE)return gateOpen(muPlay);if(attLeft()<=0)return limitOpen();attUse();U.started=true}
 const[nm,home]=[FIX[U.rd][1],FIX[U.rd][2]],R=OPP[nm],[att,def]=muStrength(),M=MENT[U.ment],P=PRESS[U.press];
 const lu=1.3*Math.exp((att-R)/13)*(home?1.1:.88)*M[1]*P[1],lt=1.3*Math.exp((R-def)/13)*(home?.88:1.1)*M[2]*P[2];
 const a=poi(Math.min(lu,3.6)),b=poi(Math.min(lt,3.6)),r=a>b?'W':a===b?'D':'L';
@@ -366,15 +366,15 @@ const c=FLAGS[country];return c?String.fromCodePoint(...[...c].map(x=>127397+x.c
 function verdict(r){const p=ord(+r.position);
 return r.outcome==='safe'?['ok','Great escape',`Survived in ${p}`]:r.outcome==='down'?['down','Down they go',`Relegated in ${p}`]:r.outcome==='sacked'?['sack','Sacked',`Shown the door after ${+r.played} games`]:['left','Walked out',`Quit after ${+r.played} games`]}
 function lbWho(r){const f=flag(r.country);return`<span class="lb-name">${esc(r.name)}</span><span class="lb-from">${f?`<span class="lb-flag" aria-hidden="true">${f}</span>`:''}${esc(r.country||'')}${r.x?`${r.country?' · ':''}<a href="https://x.com/${encodeURIComponent(r.x)}" target="_blank" rel="noopener nofollow">@${esc(r.x)}</a>`:''}</span>`}
-function lbHtml(){const head=`<div class="lb-head"><h3 class="lb-t">The Great Escape</h3><p class="lb-sub">Who actually kept United up? Most points wins, goal difference settles ties. No pressure.</p></div>`;
+function lbHtml(){const head=`<div class="lb-head"><h3 class="lb-t">The Great Escape</h3><p class="lb-sub">Only the top 10 managers make it. Most points wins, goal difference settles ties. No pressure.</p></div>`;
 if(LB.err&&!LB.rows)return head+`<p class="lb-err">${esc(LB.err)} The leaderboard is having a moment.</p>`;
 if(!LB.rows){if(!LB.busy)setTimeout(lbLoad,0);return head+`<p class="lb-empty">Checking the dressing room…</p>`}
 if(!LB.rows.length)return head+`<div class="lb-empty"><b>Nobody's kept United up yet.</b><span>Be the first legend on this board.</span></div>`;
-const me=i=>U.sent&&U.rank===i+1;
-const pod=LB.rows.slice(0,3).map((r,i)=>{const v=verdict(r);return`<div class="pod p${i+1}${me(i)?' me':''}"><span class="pod-medal">${i+1}</span>${me(i)?'<span class="you">You</span>':''}<div class="pod-pts"><b>${+r.points}</b><small>pts</small></div>${lbWho(r)}<span class="pill ${v[0]}" title="${esc(v[2])}">${v[1]}</span>${r.bestWin?`<span class="pod-best">Best win ${esc(r.bestWin)}</span>`:''}</div>`});
+const me=i=>U.sent&&U.rank===i+1,rows10=LB.rows.slice(0,10),out=U.sent&&U.rank>10?`<p class="lb-out">You finished <b>#${U.rank}</b>. Only the top 10 make the board, so go again.</p>`:'';
+const pod=rows10.slice(0,3).map((r,i)=>{const v=verdict(r);return`<div class="pod p${i+1}${me(i)?' me':''}"><span class="pod-medal">${i+1}</span>${me(i)?'<span class="you">You</span>':''}<div class="pod-pts"><b>${+r.points}</b><small>pts</small></div>${lbWho(r)}<span class="pill ${v[0]}" title="${esc(v[2])}">${v[1]}</span>${r.bestWin?`<span class="pod-best">Best win ${esc(r.bestWin)}</span>`:''}</div>`});
 const order=pod.length===3?[pod[1],pod[0],pod[2]]:pod;
-const rest=LB.rows.slice(3).map((r,k)=>{const i=k+3,v=verdict(r);return`<li class="${me(i)?'me':''}"><span class="lb-rk">${i+1}</span><span class="lb-who">${lbWho(r)}${me(i)?'<span class="you">You</span>':''}</span><span class="lb-mid"><span class="pill ${v[0]}">${v[1]}</span><small>${esc(v[2])}${r.bestWin?' · best '+esc(r.bestWin):''}</small></span><span class="lb-pts"><b>${+r.points}</b><small>pts</small></span></li>`}).join('');
-return head+`<div class="podium"${pod.length<3?` style="grid-template-columns:repeat(${pod.length},minmax(0,1fr));max-width:${pod.length*34}%;margin:0 auto"`:''}>${order.join('')}</div>`+(rest?`<ol class="lb-list">${rest}</ol>`:`<p class="lb-empty small">Only ${LB.rows.length} manager${LB.rows.length>1?'s':''} on the board so far. Plenty of room at the top.</p>`)}
+const rest=rows10.slice(3).map((r,k)=>{const i=k+3,v=verdict(r);return`<li class="${me(i)?'me':''}"><span class="lb-rk">${i+1}</span><span class="lb-who">${lbWho(r)}${me(i)?'<span class="you">You</span>':''}</span><span class="lb-mid"><span class="pill ${v[0]}">${v[1]}</span><small>${esc(v[2])}${r.bestWin?' · best '+esc(r.bestWin):''}</small></span><span class="lb-pts"><b>${+r.points}</b><small>pts</small></span></li>`}).join('');
+return head+`<div class="podium"${pod.length<3?` style="grid-template-columns:repeat(${pod.length},minmax(0,1fr));max-width:${pod.length*34}%;margin:0 auto"`:''}>${order.join('')}</div>`+(rest?`<ol class="lb-list">${rest}</ol>`:`<p class="lb-empty small">Only ${LB.rows.length} manager${LB.rows.length>1?'s':''} on the board so far. Plenty of room at the top.</p>`)+out}
 function cl(v){return Math.max(0,Math.min(100,v))}
 function poi(l){const L=Math.exp(-l);let k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1}
 /* ---------- DAILY ATTEMPTS ---------- */
@@ -430,7 +430,7 @@ if(err){$('gErr').textContent=err;return}
 const isNew=!PROFILE;PROFILE={name,country,x,email,synced:false};profileSave();profileSync();
 if(typeof gtag==='function')gtag('event',isNew?'profile_created':'profile_updated',{has_email:!!email,has_x:!!x});
 gateClose();muDraw();const t=gateThen;gateThen=null;if(t)t()};
-if(!PROFILE)gateOpen();else profileSync();
+if(PROFILE)profileSync();
 muNew();
 
 }
@@ -525,6 +525,7 @@ button.pri:hover{background:#c22015}
 .xq{margin:4px 0 12px;padding:10px 12px;border-left:3px solid var(--y);background:#0b0b0b;border-radius:6px;font-size:15px;color:#fff}
 .xbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#000;font-weight:700;text-decoration:none;border-radius:10px;min-height:48px;padding:10px 16px;margin-top:6px}
 .xbtn:hover{background:#e8e8e8}
+.lb-out{margin:14px 0 0;padding:14px 16px;border-radius:12px;background:#fbe12214;border:1px dashed #fbe12266;color:#fff;font-size:15px;text-align:center}.lb-out b{color:#fbe122}
 .rshare{margin:14px 0 12px}.rshare-h{font:700 13px/1 "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#fbe122;margin:0 0 8px;text-align:center}
 .rshare-b{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .sb{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;border-radius:10px;font-weight:700;font-size:15px;text-decoration:none;color:#fff;transition:transform .12s,filter .12s}
