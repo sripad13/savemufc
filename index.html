@@ -224,10 +224,14 @@ function muChoose(i){const e=U.pend[i+2][1];if(e.mo)U.mo=cl(U.mo+e.mo);if(e.bo)U
 if(e.rate){U.pl.push({id:U.pl.length,n:'Loan centre-back',pos:'DF',r:80,fit:92,inj:0,g:0,app:0})}
 U.log.unshift(`Decision: ${U.pend[0]} → ${U.pend[i+2][0]}`);U.pend=null;muDraw()}
 let muMsg='';function muToast(m){muMsg=m;muDraw();muMsg=''}
-function muPickSlot(i){const s=FORM[U.form][i][0];$('muShT').textContent=`Choose a ${{GK:'goalkeeper',DF:'defender',MF:'midfielder',FW:'forward'}[s]}`;
-const l=U.pl.slice().sort((x,y)=>effR(y,s)-effR(x,s));
-$('muShL').innerHTML=(U.xi[i]!=null?`<button data-p="-1"><span>Leave empty</span></button>`:'')+l.map(p=>{const inXI=U.xi.indexOf(p.id);return`<button data-p="${p.id}" ${p.inj?'disabled':''}><span>${esc(p.n)} <small>${p.pos}${p.pos!==s?' (out of position)':''}${p.inj?' · injured '+p.inj:''}${inXI===i?' · selected':inXI>-1?' · in XI':''}</small></span><span><b>${Math.round(effR(p,s))}</b> <small>fit ${p.fit}</small></span></button>`}).join('');
-$('muShL').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const id=+b.dataset.p;if(id<0)U.xi[i]=null;else{const j=U.xi.indexOf(id);if(j>-1)U.xi[j]=U.xi[i];U.xi[i]=id}$('muSheet').classList.remove('on');muDraw()});
+function muPickSlot(i){const s=FORM[U.form][i][0],PN={GK:'goalkeeper',DF:'defender',MF:'midfielder',FW:'forward'},PS={GK:'Goalkeeper',DF:'Defender',MF:'Midfielder',FW:'Forward'};
+$('muShT').textContent=`Choose a ${PN[s]}`;
+const cur=U.xi[i]!=null?U.pl[U.xi[i]]:null;
+const bench=U.pl.filter(p=>!U.xi.includes(p.id)).sort((x,y)=>(x.inj?1:0)-(y.inj?1:0)||effR(y,s)-effR(x,s));
+const fc=f=>f<60?'var(--r)':f<80?'var(--y)':'var(--w)';
+const row=(p,isCur)=>`<button data-p="${p.id}" ${p.inj||isCur?'disabled':''} class="${isCur?'cur':''}"><span class="nm">${esc(p.n)}<small>${PS[p.pos]}${p.pos!==s?` <em class="oop">playing out of position</em>`:''}${p.inj?` <em class="oop">injured, out ${p.inj} game${p.inj>1?'s':''}</em>`:''}</small></span><span class="st"><span class="mr"><b>${Math.round(effR(p,s))}</b><small>Match rating</small></span><span class="ft"><span class="fbar"><i style="width:${p.fit}%;background:${fc(p.fit)}"></i></span><small>Fitness ${p.fit}%</small></span></span></button>`;
+$('muShL').innerHTML=`<p class="pk-note">Match rating is the player's quality for this position today, after fitness and team morale.</p>`+(cur?`<div class="pk-h">Playing here now</div>`+row(cur,true):'')+`<div class="pk-h">Available on the bench</div>`+bench.map(p=>row(p,false)).join('')+(cur?`<button data-p="-1" class="rm"><span>Remove ${esc(short(cur.n))} and leave this position empty</span></button>`:'');
+$('muShL').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const id=+b.dataset.p;if(id<0)U.xi[i]=null;else U.xi[i]=id;$('muSheet').classList.remove('on');muDraw()});
 $('muSheet').classList.add('on')}
 $('muShX').onclick=()=>$('muSheet').classList.remove('on');$('muSheet').onclick=e=>{if(e.target.id==='muSheet')$('muSheet').classList.remove('on')};
 function muDraw(){const tb=table(),pos=tb.findIndex(x=>x.t==='Man United')+1,me=tb[pos-1],left=25-U.rd,safe=tb[16].pts;
@@ -289,6 +293,20 @@ button.pri:hover{background:#c22015}
 .tok.gk span.s{background:var(--y);color:#111}
 .sheet>div{background:#151515;border-color:var(--red)}
 .tbl tr.me td{background:#da291c66}
+.pick button{align-items:center;padding:10px 4px}
+.pick .nm{display:flex;flex-direction:column;gap:2px;font-weight:600}
+.pick .nm small{font-size:13px}
+.pick .oop{font-style:normal;color:var(--y)}
+.pick .st{display:flex;align-items:center;gap:14px;flex:none}
+.pick .mr{display:flex;flex-direction:column;align-items:center;min-width:62px}
+.pick .mr b{font:800 24px/1 "Barlow Condensed",sans-serif}
+.pick .mr small,.pick .ft small{font-size:11px;color:var(--mute);white-space:nowrap}
+.pick .ft{display:flex;flex-direction:column;gap:4px;min-width:74px}
+.pick .ft .fbar{width:74px}
+.pick button.cur{opacity:1;background:#da291c22;border-left:3px solid var(--red)}
+.pick button.rm{justify-content:center;color:var(--mute);font-weight:400;font-size:14px}
+.pk-h{font-size:12px;color:var(--mute);margin:14px 0 2px;font-weight:600}
+.pk-note{font-size:13px;color:var(--mute);margin:0 0 4px}
 .foot a{color:#fff}
 .ad{margin:16px 0 0;min-height:0;overflow:hidden}
 .board .ad{margin:18px 0 6px}
