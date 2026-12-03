@@ -40,11 +40,6 @@ header{padding:22px 0 10px}
 header h1{font-size:clamp(34px,6vw,52px);letter-spacing:.5px}
 header h1 span{color:var(--y)}
 header p{margin:4px 0 14px;color:var(--mute)}
-nav{display:flex;gap:8px;flex-wrap:wrap}
-nav a{flex:1 1 150px;text-decoration:none;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg2)}
-nav a b{display:block;font:800 22px "Barlow Condensed",sans-serif}
-nav a small{color:var(--mute)}
-nav a[aria-current=page]{border-color:var(--y);box-shadow:inset 0 -4px 0 var(--y)}
 .board{position:relative;margin:18px 0 40px;border:3px solid #ffffffcc;border-radius:16px;padding:clamp(16px,3vw,28px);background:var(--bg2);background-image:radial-gradient(circle at 50% 0,#ffffff14,transparent 60%),repeating-linear-gradient(0deg,transparent 0 60px,#00000010 60px 120px);box-shadow:0 18px 40px #0006}
 .board::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:2px dashed #ffffff18;pointer-events:none}
 .board>*{position:relative}
@@ -53,6 +48,19 @@ nav a[aria-current=page]{border-color:var(--y);box-shadow:inset 0 -4px 0 var(--y
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
 </style>
+<div class="tsz">
+<div class="tsz-in">
+<a class="tsz-logo" href="https://thesportzine.com/" aria-label="The Sportzine home"><img src="https://i0.wp.com/thesportzine.com/wp-content/uploads/2026/11/thesportzine-dark-1.webp?w=400&amp;ssl=1" alt="The Sportzine" width="160" height="30"></a>
+<nav class="tsz-nav" id="tszNav" aria-label="The Sportzine">
+<div class="tsz-dd"><a href="https://thesportzine.com/football/">Football</a><button class="tsz-car" aria-label="Football sections" aria-expanded="false" id="tszCar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button>
+<div class="tsz-menu"><a href="https://thesportzine.com/football/football-news/">News</a><a href="https://thesportzine.com/football/football-rumours/">Rumours</a><a href="https://thesportzine.com/football/football-preview/">Preview</a><a href="https://thesportzine.com/football/football-exclusives/">Exclusives</a></div></div>
+<a href="https://thesportzine.com/football/football-exclusives/">Exclusive</a>
+<a href="https://thesportzine.com/racing/">Racing</a>
+</nav>
+<a class="tsz-btn" href="https://fpl.thesportzine.com/">FPL Tips</a>
+<button class="tsz-burger" id="tszBurger" aria-label="Menu" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div>
+</div>
 <header class="hero"><div class="wrap">
 <p class="kick">The Sportzine · Fan game</p>
 <h1>Save Manchester United</h1>
@@ -307,9 +315,34 @@ button.pri:hover{background:#c22015}
 .pick button.rm{justify-content:center;color:var(--mute);font-weight:400;font-size:14px}
 .pk-h{font-size:12px;color:var(--mute);margin:14px 0 2px;font-weight:600}
 .pk-note{font-size:13px;color:var(--mute);margin:0 0 4px}
+.tsz{background:#0e1014;border-bottom:1px solid #2a2e37;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;position:relative;z-index:20}
+.tsz-in{max-width:1240px;margin:0 auto;height:68px;padding:0 max(4vw,14px);display:flex;align-items:center;gap:20px}
+.tsz-logo{display:flex;align-items:center;padding-right:20px;border-right:1px solid #2a2e37;height:32px}
+.tsz-logo img{height:30px;width:auto;display:block}
+.tsz-nav{display:flex;align-items:center;gap:24px;flex:1}
+.tsz-nav a{color:#fff;text-decoration:none;font-weight:700;font-size:17px}
+.tsz-nav a:hover{color:#eeee22}
+.tsz-dd{position:relative;display:flex;align-items:center;gap:2px}
+.tsz-car{border:0;background:none;color:#fff;min-height:32px;padding:4px;display:grid;place-items:center}
+.tsz-menu{display:none;position:absolute;top:100%;left:-12px;background:#0e1014;border:1px solid #2a2e37;border-radius:6px;padding:6px;min-width:170px;margin-top:10px}
+.tsz-menu a{display:block;padding:10px 12px;font-size:15px;border-radius:4px}
+.tsz-menu a:hover{background:#1b1e25}
+.tsz-dd:hover .tsz-menu,.tsz-dd:focus-within .tsz-menu,.tsz-dd.open .tsz-menu{display:block}
+.tsz-dd::after{content:"";position:absolute;left:0;right:0;top:100%;height:12px}
+.tsz-btn{background:#eeee22;color:#000;font-weight:700;font-size:14.4px;padding:9px 18px;border-radius:4px;text-decoration:none;white-space:nowrap;margin-left:auto}
+.tsz-btn:hover{background:#fff}
+.tsz-burger{display:none;border:0;background:none;color:#fff;min-height:40px;padding:6px}
+@media(max-width:720px){.tsz-in{gap:12px}.tsz-logo{border:0;padding:0}.tsz-logo img{height:24px}
+.tsz-burger{display:grid;place-items:center}
+.tsz-nav{display:none;position:absolute;top:68px;left:0;right:0;background:#0e1014;border-bottom:1px solid #2a2e37;flex-direction:column;align-items:stretch;gap:0;padding:6px max(4vw,14px) 12px}
+.tsz-nav.open{display:flex}.tsz-nav>a,.tsz-dd{padding:12px 0;border-bottom:1px solid #1d2028}
+.tsz-dd{flex-wrap:wrap}.tsz-menu{position:static;border:0;margin:6px 0 0;padding:0 0 0 10px;width:100%;display:none}.tsz-dd:hover .tsz-menu,.tsz-dd:focus-within .tsz-menu{display:none}.tsz-dd.open .tsz-menu{display:block}}
 .foot a{color:#fff}
 .ad{margin:16px 0 0;min-height:0;overflow:hidden}
 .board .ad{margin:18px 0 6px}
 </style>
+<script>{const b=document.getElementById('tszBurger'),n=document.getElementById('tszNav'),c=document.getElementById('tszCar');
+b.onclick=()=>{const o=n.classList.toggle('open');b.setAttribute('aria-expanded',o)};
+c.onclick=()=>{const d=c.parentElement,o=d.classList.toggle('open');c.setAttribute('aria-expanded',o)};}</script>
 </body>
 </html>
