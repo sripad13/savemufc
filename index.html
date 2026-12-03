@@ -206,7 +206,7 @@ const MU_EV=[
 let U;
 const posPen=(p,slot)=>p.pos===slot?0:(p.pos==='GK'||slot==='GK')?30:((p.pos==='DF'&&slot==='FW')||(p.pos==='FW'&&slot==='DF'))?16:9;
 const effR=(p,slot)=>p.r-posPen(p,slot)+(p.fit-90)*.22+(U.mo-50)/12;
-function muNew(){U={pl:SQUAD.map(([n,pos,r],i)=>({id:i,n,pos,r,fit:88+Math.floor(Math.random()*10),inj:0,g:0,app:0})),form:'4-2-3-1',ment:'bal',press:'mid',xi:[],rd:0,mo:40,bo:50,tab:JSON.parse(JSON.stringify(TAB0)),last:null,ev:shuffle(MU_EV),pend:null,over:null,view:'match',log:[]};muAuto();muDraw()}
+function muNew(){U={pl:SQUAD.map(([n,pos,r],i)=>({id:i,n,pos,r,fit:88+Math.floor(Math.random()*10),inj:0,g:0,app:0})),form:'4-2-3-1',ment:'bal',press:'mid',xi:[],rd:0,mo:40,bo:50,tab:JSON.parse(JSON.stringify(TAB0)),last:null,best:null,sent:false,rank:null,ev:shuffle(MU_EV),pend:null,over:null,view:'match',log:[]};muAuto();muDraw()}
 function muAuto(){const slots=FORM[U.form],used=new Set();U.xi=slots.map(()=>null);
 const order=slots.map((s,i)=>i).sort((a,b)=>'GKDFMFFW'.indexOf(slots[a][0])-'GKDFMFFW'.indexOf(slots[b][0]));
 for(const i of order){const s=slots[i][0];let best=null,bv=-1e9;for(const p of U.pl){if(p.inj||used.has(p.id))continue;const v=effR(p,s)-(p.pos===s?0:100);if(v>bv){bv=v;best=p}}if(best){U.xi[i]=best.id;used.add(best.id)}}}
@@ -221,7 +221,7 @@ function scorer(){const c=[];FORM[U.form].forEach(([s],i)=>{const p=U.pl[U.xi[i]
 function muPlay(){if(U.over||U.pend)return;if(U.xi.some(x=>x==null))return muToast('Fill every position first.');
 const[nm,home]=[FIX[U.rd][1],FIX[U.rd][2]],R=OPP[nm],[att,def]=muStrength(),M=MENT[U.ment],P=PRESS[U.press];
 const lu=1.3*Math.exp((att-R)/13)*(home?1.1:.88)*M[1]*P[1],lt=1.3*Math.exp((R-def)/13)*(home?.88:1.1)*M[2]*P[2];
-const a=poi(lu),b=poi(lt),r=a>b?'W':a===b?'D':'L';
+const a=poi(Math.min(lu,3.6)),b=poi(Math.min(lt,3.6)),r=a>b?'W':a===b?'D':'L';
 const goals=[];for(let k=0;k<a;k++){const s=scorer();s.g++;goals.push(short(s.n)+' '+(5+Math.floor(Math.random()*86))+"'")}
 const T=U.tab['Man United'],O=U.tab[nm];T[3]+=a-b;O[3]+=b-a;if(r==='W'){T[0]++;O[2]++}else if(r==='D'){T[1]++;O[1]++}else{T[2]++;O[0]++}
 simOthers(nm);
@@ -232,9 +232,11 @@ else p.fit=Math.min(100,p.fit+14)}
 U.mo=cl(U.mo+(r==='W'?9:r==='D'?2:-7));
 const pos=table().findIndex(x=>x.t==='Man United')+1;
 U.bo=cl(U.bo+(r==='W'?6:r==='D'?1:-3)-(pos>=18&&U.rd>=10?1:0));
+if(r==='W'&&(!U.best||a-b>U.best.a-U.best.b||(a-b===U.best.a-U.best.b&&a>U.best.a)))U.best={a,b,nm,home};
 U.rd++;U.last={nm,home,a,b,r,goals,inj,subs:[]};U.log.unshift(`${r} ${home?'United '+a+'–'+b+' '+nm:nm+' '+b+'–'+a+' United'}`);
 if(U.bo<=0)U.over='sacked';else if(U.rd===25)U.over=table().findIndex(x=>x.t==='Man United')<17?'safe':'down';
 else if(U.rd%4===2&&U.ev.length)U.pend=U.ev.pop();
+if(U.over&&typeof gtag==='function')gtag('event','season_end',{outcome:U.over,points:table().find(x=>x.t==='Man United').pts});
 {const slots=FORM[U.form];U.xi.forEach((id,i)=>{if(id!=null&&U.pl[id].inj){const s=slots[i][0];let best=null,bv=-1e9;for(const p of U.pl){if(p.inj||U.xi.includes(p.id))continue;const v=effR(p,s);if(v>bv){bv=v;best=p}}U.xi[i]=best?best.id:null;if(best)U.last.subs.push(short(U.pl[id].n)+' → '+short(best.n))}})}
 U.view='match';muDraw()}
 function muChoose(i){const e=U.pend[i+2][1];if(e.mo)U.mo=cl(U.mo+e.mo);if(e.bo)U.bo=cl(U.bo+e.bo);if(e.fit)U.pl.forEach(p=>p.fit=Math.min(100,p.fit+e.fit));
@@ -256,13 +258,14 @@ let h=`<div class="mu-top"><div><b>${me.pts}</b><small>points</small></div><div>
 if(pos<=17)h=h.replace(/<b style="color:var\(--y\)">\d+<\/b>/,`<b style="color:var(--y)">${me.pts-tb[17].pts}</b>`);
 const meters=[['Morale',U.mo],['Board confidence',U.bo]].map(([k,v])=>`<div class="meter"><small>${k} · ${Math.round(v)}</small><div><i style="width:${v}%;background:${v<25?'var(--r)':v<50?'var(--y)':'var(--w)'}"></i></div></div>`).join('');
 h+=`<div class="meters" style="grid-template-columns:repeat(2,minmax(0,1fr))">${meters}</div>`;
-h+=`<div class="sub">${[['match','Matchday'],['squad','Squad'],['table','Table']].map(([k,l])=>`<button data-v="${k}" aria-pressed="${U.view===k}">${l}</button>`).join('')}</div>`;
+h+=`<div class="sub">${[['match','Matchday'],['squad','Squad'],['table','Table']].concat(LB_URL?[['lb','Rankings']]:[]).map(([k,l])=>`<button data-v="${k}" aria-pressed="${U.view===k}">${l}</button>`).join('')}</div>`;
 if(U.view==='squad'){h+=`<table class="sq"><tr><th>Player</th><th>Pos</th><th class="n">Rating</th><th>Fitness</th><th class="n">Apps</th><th class="n">Goals</th></tr>${U.pl.map(p=>`<tr><td>${esc(p.n)}${p.inj?` <small class="mu-red">injured ${p.inj}</small>`:''}</td><td>${p.pos}</td><td class="n">${p.r}</td><td><span class="fbar"><i style="width:${p.fit}%;background:${p.fit<60?'var(--r)':p.fit<80?'var(--y)':'var(--w)'}"></i></span> ${p.fit}</td><td class="n">${p.app}</td><td class="n">${p.g}</td></tr>`).join('')}</table>`}
+else if(U.view==='lb'){h+=lbHtml()}
 else if(U.view==='table'){h+=`<table class="sq tbl"><tr><th class="n">#</th><th>Team</th><th class="n">P</th><th class="n">GD</th><th class="n">Pts</th></tr>${tb.map((x,i)=>`<tr class="${x.t==='Man United'?'me':''} ${i>=17?'rz':''}"><td class="n">${i+1}</td><td>${esc(x.t)}</td><td class="n">${x.p}</td><td class="n">${x.gd>0?'+':''}${x.gd}</td><td class="n">${x.pts}</td></tr>`).join('')}</table><p class="chip">Bottom three are relegated. Other results are simulated from each team's rating.</p>`}
 else{
 if(U.last){const L=U.last;h+=`<div class="res-card"><small class="chip">Full time</small><div class="sc" style="color:${L.r==='W'?'var(--w)':L.r==='L'?'#ff8a8a':'#fff'}">${L.home?'United '+L.a+'–'+L.b+' '+esc(L.nm):esc(L.nm)+' '+L.b+'–'+L.a+' United'}</div><ul>${L.goals.length?'<li>⚽ '+L.goals.map(esc).join(', ')+'</li>':''}${L.inj.length?'<li>Injured: '+L.inj.map(esc).join(', ')+'</li>':''}${L.subs.length?'<li>Replaced in your XI: '+L.subs.map(esc).join(', ')+'</li>':''}</ul></div>`}
 if(U.over){const m={safe:['United are safe!',`You finished ${pos}th on ${me.pts} points. Old Trafford breathes again.`],down:['Relegated.',`United finished ${pos}th on ${me.pts} points: their first relegation since 1974.`],sacked:['You have been sacked.','The board lost patience before the end of the season.']}[U.over];
-h+=`<div class="ev"><h3 style="font-size:30px">${m[0]}</h3><p>${m[1]}</p><button id="muR">Try again</button></div>`}
+const bw=bestWin();h+=`<div class="ev"><h3 style="font-size:30px">${m[0]}</h3><p>${m[1]}${bw?' Best win: '+esc(bw)+'.':''}</p>${LB_URL?(U.sent?`<p class="lb-ok">Saved to the leaderboard${U.rank?`: you're <b>#${U.rank}</b>`:''}.</p>`:`<form id="lbF" class="lbf"><label for="lbN">Put your name on the leaderboard</label><div class="row"><input id="lbN" maxlength="20" autocomplete="nickname" required placeholder="Your name" value="${esc(lbName())}"><button type="submit" ${LB.busy?'disabled':''}>${LB.busy?'Saving…':'Submit score'}</button></div>${LB.err?`<p class="lb-err">${esc(LB.err)}</p>`:''}</form>`):''}<button id="muR">Try again</button></div>`;if(LB_URL)h+=lbHtml()}
 else if(U.pend){const e=U.pend;h+=`<div class="ev"><h3 style="font-size:24px">${esc(e[0])}</h3><p>${esc(e[1])}</p><div class="row"><button data-c="0">${esc(e[2][0])}</button><button data-c="1">${esc(e[3][0])}</button></div></div>`}
 else{const[d,nm,home]=FIX[U.rd],[att,def]=muStrength();
 h+=`<div class="fx"><div><small class="chip">Game ${U.rd+1} of 25 · ${d} · ${home?'Old Trafford':'Away'}</small><h3>${home?'United vs '+esc(nm):esc(nm)+' vs United'}</h3></div><small class="chip">Opponent ${OPP[nm]} · your attack ${Math.round(att)} · defence ${Math.round(def)}</small></div>
@@ -281,7 +284,28 @@ q('[data-f]').forEach(b=>b.onclick=()=>{U.form=b.dataset.f;muAuto();muDraw()});
 q('[data-m]').forEach(b=>b.onclick=()=>{U.ment=b.dataset.m;muDraw()});
 q('[data-pr]').forEach(b=>b.onclick=()=>{U.press=b.dataset.pr;muDraw()});
 q('[data-c]').forEach(b=>b.onclick=()=>muChoose(+b.dataset.c));
-const A=$('muAuto');if(A)A.onclick=()=>{muAuto();muDraw()};const K=$('muKO');if(K)K.onclick=muPlay;const R=$('muR');if(R)R.onclick=muNew}
+const A=$('muAuto');if(A)A.onclick=()=>{muAuto();muDraw()};const K=$('muKO');if(K)K.onclick=muPlay;const R=$('muR');if(R)R.onclick=muNew;q('[data-v=lb]').forEach(b=>b.addEventListener('click',lbLoad));const F=$('lbF');if(F)F.onsubmit=e=>{e.preventDefault();lbSubmit($('lbN').value)}}
+/* ---------- LEADERBOARD ---------- */
+const LB_URL='';
+const LB={rows:null,err:null,busy:false};
+const ord=n=>n+(['th','st','nd','rd'][n%10<4&&Math.floor(n%100/10)!==1?n%10:0]);
+function bestWin(){const b=U.best;return b?`${b.a}–${b.b} vs ${b.nm} (${b.home?'H':'A'})`:''}
+function lbName(){try{return localStorage.getItem('mufc-name')||''}catch(e){return''}}
+function lbLoad(){if(!LB_URL||LB.busy)return;LB.busy=true;LB.err=null;muDraw();
+fetch(LB_URL).then(r=>r.json()).then(d=>{LB.rows=Array.isArray(d)?d:[]}).catch(()=>{LB.err='Could not load the leaderboard. Try again in a moment.'}).finally(()=>{LB.busy=false;muDraw()})}
+function lbSubmit(raw){const name=String(raw).replace(/[<>]/g,'').replace(/\s+/g,' ').trim().slice(0,20);if(!name||LB.busy||U.sent)return;
+try{localStorage.setItem('mufc-name',name)}catch(e){}
+const me=table().find(x=>x.t==='Man United'),pos=table().findIndex(x=>x.t==='Man United')+1;
+LB.busy=true;LB.err=null;muDraw();
+fetch(LB_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({name,points:me.pts,position:pos,outcome:U.over,gd:me.gd,bestWin:bestWin(),played:U.rd})})
+.then(r=>r.json()).then(d=>{if(!d.ok)throw new Error(d.error||'rejected');U.sent=true;U.rank=d.rank||null;LB.rows=d.top||LB.rows;if(typeof gtag==='function')gtag('event','leaderboard_submit',{points:me.pts})})
+.catch(e=>{LB.err='Could not save your score. Please try again.'}).finally(()=>{LB.busy=false;muDraw()})}
+function lbHtml(){const head=`<h3 class="lb-t">Leaderboard</h3><p class="chip">Most points at the end of the season. Ties go to goal difference.</p>`;
+if(LB.err&&!LB.rows)return head+`<p class="lb-err">${esc(LB.err)}</p>`;
+if(!LB.rows){if(!LB.busy)setTimeout(lbLoad,0);return head+`<p class="chip">Loading…</p>`}
+if(!LB.rows.length)return head+`<p class="chip">No scores yet. Finish a season to be the first.</p>`;
+const fin=r=>r.outcome==='sacked'?`Sacked after ${+r.played} games`:r.outcome==='down'?`Relegated (${ord(+r.position)})`:`Safe (${ord(+r.position)})`;
+return head+`<table class="sq lb"><tr><th class="n">#</th><th>Manager</th><th class="n">Pts</th><th>Finish</th><th>Best win</th></tr>${LB.rows.map((r,i)=>`<tr${U.sent&&U.rank===i+1?' class="me"':''}><td class="n">${i+1}</td><td>${esc(r.name)}</td><td class="n"><b>${+r.points}</b></td><td>${esc(fin(r))}</td><td>${esc(r.bestWin||'–')}</td></tr>`).join('')}</table>`}
 function cl(v){return Math.max(0,Math.min(100,v))}
 function poi(l){const L=Math.exp(-l);let k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1}
 muNew();
@@ -346,6 +370,14 @@ button.pri:hover{background:#c22015}
 .tsz-nav{display:none;position:absolute;top:68px;left:0;right:0;background:#0e1014;border-bottom:1px solid #2a2e37;flex-direction:column;align-items:stretch;gap:0;padding:6px max(4vw,14px) 12px}
 .tsz-nav.open{display:flex}.tsz-nav>a,.tsz-dd{padding:12px 0;border-bottom:1px solid #1d2028}
 .tsz-dd{flex-wrap:wrap}.tsz-menu{position:static;border:0;margin:6px 0 0;padding:0 0 0 10px;width:100%;display:none}.tsz-dd:hover .tsz-menu,.tsz-dd:focus-within .tsz-menu{display:none}.tsz-dd.open .tsz-menu{display:block}}
+.lbf{margin:8px 0 12px}.lbf label{display:block;font-weight:700;margin-bottom:6px}
+.lbf input{flex:1 1 180px;font:16px Barlow,sans-serif;padding:10px 12px;border-radius:10px;border:2px solid #111;background:#fff;color:#111;min-height:44px}
+.lbf button{background:#111;color:#fff;border-color:#111}
+.lb-ok{font-weight:600}.lb-err{color:#b00020;font-weight:600;margin:6px 0 0}
+.board .lb-err{color:#ff7a70}
+.lb-t{font-size:26px;margin:18px 0 4px}
+.sq.lb tr.me td{background:#da291c66;font-weight:700}
+@media(max-width:600px){.sub{gap:4px}.sub button{font-size:14px;padding:6px 2px;min-width:0}.sq.lb th:nth-child(4),.sq.lb td:nth-child(4){display:none}}
 .foot a{color:#fff}
 .ad{margin:16px 0 0;min-height:0;overflow:hidden}
 .board .ad{margin:18px 0 6px}
