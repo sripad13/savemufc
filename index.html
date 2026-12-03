@@ -27,15 +27,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: matchday banter, quick and punchy
-   IDEA: the manager's chalk tactics board in a floodlit dugout
-   PICTURE: each game is the board itself, with pitch stripes, chalk lines and a scoreboard
-   COLOUR+TYPE: pitch green field, chalk white ink, yellow-card accent, red for defeats; Barlow Condensed / Barlow
-   LAYOUT: tab strip of three games, game board at the top, controls underneath, stacking on phones */
-:root{color-scheme:light dark;--bg:light-dark(#0f4d34,#0a2a1f);--bg2:light-dark(#13603f,#0f3a2b);--line:light-dark(#ffffff33,#ffffff22);--ink:#f4f7ef;--mute:light-dark(#d4e6da,#a9c4b4);--y:#ffd23f;--r:#ff5a5f;--w:#6ee7a0}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;min-height:100vh;background-image:repeating-linear-gradient(90deg,transparent 0 80px,#ffffff06 80px 160px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 h1,h2,h3,.cd{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
 button{font:600 16px Barlow,sans-serif;min-height:44px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);padding:8px 16px;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offset:2px}
@@ -51,13 +44,9 @@ button:disabled{opacity:.4;cursor:default}
 <style>
 header{padding:22px 0 10px}
 header h1{font-size:clamp(34px,6vw,52px);letter-spacing:.5px}
-header h1 span{color:var(--y)}
 header p{margin:4px 0 14px;color:var(--mute)}
 .board{position:relative;margin:18px 0 40px;border:3px solid #ffffffcc;border-radius:16px;padding:clamp(16px,3vw,28px);background:var(--bg2);background-image:radial-gradient(circle at 50% 0,#ffffff14,transparent 60%),repeating-linear-gradient(0deg,transparent 0 60px,#00000010 60px 120px);box-shadow:0 18px 40px #0006}
-.board::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:2px dashed #ffffff18;pointer-events:none}
 .board>*{position:relative}
-.game{display:none}.game.on{display:block}
-.lede{color:var(--mute);margin:6px 0 16px;max-width:62ch}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
 </style>
@@ -153,7 +142,7 @@ header p{margin:4px 0 14px;color:var(--mute)}
 .pick button small{color:var(--mute);font-weight:400}
 @media(max-width:600px){.mu-top{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<section class="game on" id="g-united">
+<section id="g-united">
 <div id="mu"></div>
 <div class="ad">
 <!-- TheSportzine New -->
@@ -189,7 +178,7 @@ header p{margin:4px 0 14px;color:var(--mute)}
 <div class="gx"><span>@</span><input id="gX" maxlength="15" autocomplete="off" inputmode="text" placeholder="yourhandle"></div>
 <label for="gE">Email <span class="opt">(optional)</span></label>
 <input id="gE" type="email" maxlength="80" autocomplete="email" placeholder="you@example.com">
-<p class="gate-note">Enter email for The Sportzine newsletter. We promise no spam.</p>
+<p class="gate-note">Enter email for The Sportzine newsletter. We promise no spam. By signing up you agree to our <a href="https://thesportzine.com/privacy-policy/" target="_blank" rel="noopener">privacy policy</a>.</p>
 <p class="gate-err" id="gErr" role="alert"></p>
 <button class="pri gate-go" type="submit">Start managing</button>
 </form>
@@ -199,7 +188,6 @@ header p{margin:4px 0 14px;color:var(--mute)}
 
 <script>
 {
-function norm(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z ]/g,'')}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -273,7 +261,7 @@ function simOthers(opp){const left=25-U.rd;for(const t in U.tab){if(t==='Man Uni
 for(let k=0;k<n;k++){const r=(OPP[t]||78)-8,x=(r-74)/10,pw=Math.min(.75,Math.max(.12,.37+.17*x)),pd=.26,u=Math.random(),T=U.tab[t];
 if(u<pw){T[0]++;T[3]+=1+Math.floor(Math.random()*2)}else if(u<pw+pd)T[1]++;else{T[2]++;T[3]-=1+Math.floor(Math.random()*2)}}}}
 function scorer(){const c=[];FORM[U.form].forEach(([r],i)=>{const p=U.pl[U.xi[i]];if(p)for(let k=0;k<({GK:0,DF:1,MF:3,FW:6}[RG[r]]);k++)c.push(p)});return rnd(c)}
-function muPlay(){if(U.over||U.pend)return;if(U.rd===0&&!U.started){if(attLeft()<=0)return limitOpen();attUse();U.started=true}if(U.xi.some(x=>x==null))return muToast('Fill every position first.');
+function muPlay(){if(U.over||U.pend)return;if(U.xi.some(x=>x==null))return muToast('Fill every position first.');if(U.rd===0&&!U.started){if(attLeft()<=0)return limitOpen();attUse();U.started=true}
 const[nm,home]=[FIX[U.rd][1],FIX[U.rd][2]],R=OPP[nm],[att,def]=muStrength(),M=MENT[U.ment],P=PRESS[U.press];
 const lu=1.3*Math.exp((att-R)/13)*(home?1.1:.88)*M[1]*P[1],lt=1.3*Math.exp((R-def)/13)*(home?.88:1.1)*M[2]*P[2];
 const a=poi(Math.min(lu,3.6)),b=poi(Math.min(lt,3.6)),r=a>b?'W':a===b?'D':'L';
@@ -289,7 +277,7 @@ const pos=table().findIndex(x=>x.t==='Man United')+1;
 U.bo=cl(U.bo+(r==='W'?6:r==='D'?1:-3)-(pos>=18&&U.rd>=10?1:0));
 if(r==='W'&&(!U.best||a-b>U.best.a-U.best.b||(a-b===U.best.a-U.best.b&&a>U.best.a)))U.best={a,b,nm,home};
 U.rd++;U.last={nm,home,a,b,r,goals,inj,subs:[]};U.log.unshift(`${r} ${home?'United '+a+'–'+b+' '+nm:nm+' '+b+'–'+a+' United'}`);
-if(U.bo<=0)U.over='sacked';else if(U.rd===19&&table().find(x=>x.t==='Man United').pts<30)U.over='sacked32';else if(U.rd===25)U.over=table().findIndex(x=>x.t==='Man United')<17?'safe':'down';
+if(U.rd===25)U.over=table().findIndex(x=>x.t==='Man United')<17?'safe':'down';else if(U.bo<=0)U.over='sacked';else if(U.rd===19&&table().find(x=>x.t==='Man United').pts<30)U.over='sacked32';
 else if(U.rd%4===2&&U.ev.length)U.pend=U.ev.pop();
 if(U.over&&typeof gtag==='function')gtag('event','season_end',{outcome:U.over,points:table().find(x=>x.t==='Man United').pts});
 {const slots=FORM[U.form];U.xi.forEach((id,i)=>{if(id!=null&&U.pl[id].inj){const s=slots[i][0];let best=null,bv=-1e9;for(const p of U.pl){if(p.inj||U.xi.includes(p.id))continue;const v=effR(p,s)-(posPen(p,s)>0?8+posPen(p,s):0);if(v>bv){bv=v;best=p}}U.xi[i]=best?best.id:null;if(best)U.last.subs.push(short(U.pl[id].n)+' → '+short(best.n))}})}
@@ -345,7 +333,6 @@ const LB_URL='https://script.google.com/macros/s/AKfycbzDwYfvgCjWqzsPhLMMiNFLNb7
 const LB={rows:null,err:null,busy:false};
 const ord=n=>n+(['th','st','nd','rd'][n%10<4&&Math.floor(n%100/10)!==1?n%10:0]);
 function bestWin(){const b=U.best;return b?`${b.a}–${b.b} vs ${b.nm} (${b.home?'H':'A'})`:''}
-function lbName(){try{return localStorage.getItem('mufc-name')||''}catch(e){return''}}
 function lbLoad(){if(!LB_URL||LB.busy)return;LB.busy=true;LB.err=null;muDraw();
 fetch(LB_URL).then(r=>r.json()).then(d=>{LB.rows=Array.isArray(d)?d:[]}).catch(()=>{LB.err='Could not load the leaderboard. Try again in a moment.'}).finally(()=>{LB.busy=false;muDraw()})}
 function lbPayload(outcome){const tb=table(),me=tb.find(x=>x.t==='Man United'),pos=tb.findIndex(x=>x.t==='Man United')+1;
@@ -360,6 +347,8 @@ fetch(LB_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
 addEventListener('pagehide',()=>{if(!LB_URL||!PROFILE||!U||!U.started||U.over||U.sent||U.rd<1)return;
 const data=JSON.stringify(lbPayload('left'));U.sent=true;
 try{if(!navigator.sendBeacon(LB_URL,new Blob([data],{type:'text/plain;charset=utf-8'})))throw 0}catch(e){fetch(LB_URL,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:data}).catch(()=>{})}});
+// coming back with Back restores the page from memory; let the finished season save too
+addEventListener('pageshow',e=>{if(e.persisted&&U&&U.started&&!U.over)U.sent=false});
 function lbHtml(){const head=`<h3 class="lb-t">Leaderboard</h3><p class="chip">Most points at the end of the season. Ties go to goal difference.</p>`;
 if(LB.err&&!LB.rows)return head+`<p class="lb-err">${esc(LB.err)}</p>`;
 if(!LB.rows){if(!LB.busy)setTimeout(lbLoad,0);return head+`<p class="chip">Loading…</p>`}
@@ -425,11 +414,9 @@ muNew();
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#0b0b0b;--bg2:#151515;--line:#ffffff22;--ink:#ffffff;--mute:#c4c4c4;--y:#fbe122;--r:#ff4d4d;--w:#4cd07d;--red:#da291c}
 body{background:#0b0b0b;background-image:none}
 .hero{background:var(--red);background-image:repeating-linear-gradient(120deg,#ffffff0a 0 14px,transparent 14px 40px),linear-gradient(180deg,#e2342a,#b81d12);color:#fff;padding:28px 0 64px;border-bottom:4px solid #000}
-.hero .kick{margin:0 0 6px;font:600 14px Barlow,sans-serif;color:#ffe9e7}
 .hero h1{font-size:clamp(38px,7vw,60px);line-height:1;color:#fff;text-shadow:0 2px 0 #0004}
 .hero .intro{margin:12px 0 0;max-width:none;font-size:17px;line-height:1.5;color:#fff}
 .board{margin:-40px 0 36px;border:0;border-top:4px solid var(--y);background:var(--bg2);background-image:none;box-shadow:0 18px 40px #000a}
-.board::before{display:none}
 button.pri{background:var(--red);border-color:var(--red);color:#fff}
 button.pri:hover{background:#c22015}
 .seg button[aria-pressed=true]{background:#fff;color:#111;border-color:#fff}
@@ -478,9 +465,6 @@ button.pri:hover{background:#c22015}
 .tsz-nav{display:none;position:absolute;top:68px;left:0;right:0;background:#0e1014;border-bottom:1px solid #2a2e37;flex-direction:column;align-items:stretch;gap:0;padding:6px max(4vw,14px) 12px}
 .tsz-nav.open{display:flex}.tsz-nav>a,.tsz-dd{padding:12px 0;border-bottom:1px solid #1d2028}
 .tsz-dd{flex-wrap:wrap}.tsz-menu{position:static;border:0;margin:6px 0 0;padding:0 0 0 10px;width:100%;display:none}.tsz-dd:hover .tsz-menu,.tsz-dd:focus-within .tsz-menu{display:none}.tsz-dd.open .tsz-menu{display:block}}
-.lbf{margin:8px 0 12px}.lbf label{display:block;font-weight:700;margin-bottom:6px}
-.lbf input{flex:1 1 180px;font:16px Barlow,sans-serif;padding:10px 12px;border-radius:10px;border:2px solid #111;background:#fff;color:#111;min-height:44px}
-.lbf button{background:#111;color:#fff;border-color:#111}
 .lb-ok{font-weight:600}.lb-err{color:#b00020;font-weight:600;margin:6px 0 0}
 .board .lb-err{color:#ff7a70}
 .lb-t{font-size:26px;margin:18px 0 4px}
@@ -504,11 +488,11 @@ button.pri:hover{background:#c22015}
 .gx span{padding:0 4px 0 12px;color:var(--mute)}.gx input{border:0!important;padding-left:2px}
 .gx:focus-within{border-color:var(--y)}
 .gate-note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.gate-note a{color:var(--y)}
 .gate-err{color:#ff8a80;font-weight:600;min-height:1.2em;margin:10px 0 4px}
 .gate-go{width:100%;font-size:18px;min-height:50px}
 .mgr{margin:0 0 10px;color:var(--mute);font-size:14px}.mgr b{color:#fff}
 .linkbtn{border:0;background:none;color:var(--y);text-decoration:underline;padding:0 4px;min-height:0;font-size:14px}
-.lbgo{background:#111;color:#fff;border-color:#111;width:100%}
 .lbm small{display:block;color:var(--mute);font-size:12px;font-weight:400}.lbm small a{color:var(--y)}
 .att{display:block;font-size:13px;color:var(--mute);margin-top:2px}
 .note-card h2{font-size:clamp(26px,6vw,34px);margin:4px 0 10px}
