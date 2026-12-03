@@ -51,11 +51,12 @@ nav a[aria-current=page]{border-color:var(--y);box-shadow:inset 0 -4px 0 var(--y
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
 </style>
+<header class="hero"><div class="wrap">
+<p class="kick">The Sportzine · Fan game</p>
+<h1>Save Manchester United</h1>
+<p class="intro">December 2026, and United sit 19th with just 8 points from 13 games. The club has turned to you: pick the XI, formation and tactics for each of the 25 real fixtures left, and finish 17th or higher to keep them up.</p>
+</div></header>
 <div class="wrap">
-<header>
-<h1>Save Manchester <span>United</span></h1>
-<p>A relegation survival game by The Sportzine.</p>
-</header>
 
 <main class="board">
 <!-- ================= SAVE MAN UNITED ================= -->
@@ -114,7 +115,6 @@ nav a[aria-current=page]{border-color:var(--y);box-shadow:inset 0 -4px 0 var(--y
 @media(max-width:600px){.mu-top{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <section class="game on" id="g-united">
-<p class="lede">It's December 2026. United are 19th with 8 points from 13 games, and you're the new manager. Pick your XI, formation and tactics for each of the 25 real fixtures left. Finish 17th or higher to stay up.</p>
 <div id="mu"></div>
 <p class="chip">Fixtures, squad and starting table are real (early December 2026). Player and team ratings are estimates. Everything after kick-off is simulated.</p>
 <div class="sheet" id="muSheet"><div>
@@ -241,5 +241,29 @@ muNew();
 
 }
 </script>
+<style>
+/* Manchester United theme: red, black, white, gold accent */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#0b0b0b;--bg2:#151515;--line:#ffffff22;--ink:#ffffff;--mute:#c4c4c4;--y:#fbe122;--r:#ff4d4d;--w:#4cd07d;--red:#da291c}
+body{background:#0b0b0b;background-image:none}
+.hero{background:var(--red);background-image:repeating-linear-gradient(120deg,#ffffff0a 0 14px,transparent 14px 40px),linear-gradient(180deg,#e2342a,#b81d12);color:#fff;padding:28px 0 64px;border-bottom:4px solid #000}
+.hero .kick{margin:0 0 6px;font:600 14px Barlow,sans-serif;color:#ffe9e7}
+.hero h1{font-size:clamp(38px,7vw,60px);line-height:1;color:#fff;text-shadow:0 2px 0 #0004}
+.hero .intro{margin:12px 0 0;max-width:60ch;font-size:17px;line-height:1.5;color:#fff}
+.board{margin:-40px 0 36px;border:0;border-top:4px solid var(--y);background:var(--bg2);background-image:none;box-shadow:0 18px 40px #000a}
+.board::before{display:none}
+button.pri{background:var(--red);border-color:var(--red);color:#fff}
+button.pri:hover{background:#c22015}
+.seg button[aria-pressed=true]{background:#fff;color:#111;border-color:#fff}
+.sub button[aria-pressed=true]{background:var(--red);border-color:var(--red)}
+.mu-top div{background:#000;border:1px solid #ffffff14}
+.mu-red{color:#ff5a4f}
+.res-card{background:#000;border:1px solid #ffffff14}
+.ev{background:var(--y);color:#111}
+.tok span.s{background:var(--red)}
+.tok.gk span.s{background:var(--y);color:#111}
+.sheet>div{background:#151515;border-color:var(--red)}
+.tbl tr.me td{background:#da291c66}
+.foot a{color:#fff}
+</style>
 </body>
 </html>
