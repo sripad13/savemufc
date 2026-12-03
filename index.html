@@ -290,10 +290,19 @@ if(U.rd===25)U.over=table().findIndex(x=>x.t==='Man United')<17?'safe':'down';el
 else if(U.rd%4===2&&U.ev.length)U.pend=U.ev.pop();
 if(U.over&&typeof gtag==='function')gtag('event','season_end',{outcome:U.over,points:table().find(x=>x.t==='Man United').pts});
 {const slots=FORM[U.form];U.xi.forEach((id,i)=>{if(id!=null&&U.pl[id].inj){const s=slots[i][0];let best=null,bv=-1e9;for(const p of U.pl){if(p.inj||U.xi.includes(p.id))continue;const v=effR(p,s)-(posPen(p,s)>0?8+posPen(p,s):0);if(v>bv){bv=v;best=p}}U.xi[i]=best?best.id:null;if(best)U.last.subs.push(short(U.pl[id].n)+' → '+short(best.n))}})}
-U.view='match';muDraw();if(U.over){if(U.over.startsWith('sacked'))sackOpen();lbSubmit()}}
+U.view='match';muDraw();resPeek();if(U.over){if(U.over.startsWith('sacked'))sackOpen();lbSubmit()}}
 function muChoose(i){const e=U.pend[i+2][1];if(e.mo)U.mo=cl(U.mo+e.mo);if(e.bo)U.bo=cl(U.bo+e.bo);if(e.fit)U.pl.forEach(p=>p.fit=Math.min(100,p.fit+e.fit));
 if(e.rate){U.pl.push({id:U.pl.length,n:'Loan centre-back',pos:'DF',roles:['CB'],r:80,fit:92,inj:0,g:0,app:0})}
 U.log.unshift(`Decision: ${U.pend[0]} → ${U.pend[i+2][0]}`);U.pend=null;muDraw()}
+/* full-time pop-up over the pitch when the result card is off screen */
+let peekT=0;function resPeek(){const c=document.querySelector('#mu .res-card'),L=U.last;if(!c||!L)return;const r=c.getBoundingClientRect();if(r.top>=0&&r.bottom<=innerHeight)return;
+const old=document.getElementById('peek');if(old)old.remove();clearTimeout(peekT);
+const el=document.createElement('div');el.id='peek';el.className='peek '+(L.r==='W'?'w':L.r==='L'?'l':'d');el.setAttribute('role','status');
+el.innerHTML=`<span class="peek-r">${L.r==='W'?'Win':L.r==='L'?'Defeat':'Draw'}</span><b>${L.home?'United '+L.a+'–'+L.b+' '+esc(L.nm):esc(L.nm)+' '+L.b+'–'+L.a+' United'}</b>${L.goals.length?`<small>⚽ ${L.goals.map(esc).join(', ')}</small>`:''}`;
+el.onclick=()=>{c.scrollIntoView({behavior:'smooth',block:'center'});el.remove()};document.body.appendChild(el);
+const pi=document.querySelector('#mu .pitch'),h=el.offsetHeight;let top=innerHeight-h-24;
+if(pi){const pr=pi.getBoundingClientRect();if(pr.bottom>0&&pr.top<innerHeight)top=Math.min(Math.max(pr.bottom-h-pr.height*0.14,12),innerHeight-h-12)}
+el.style.top=top+'px';requestAnimationFrame(()=>el.classList.add('on'));peekT=setTimeout(()=>{el.classList.remove('on');setTimeout(()=>el.remove(),300)},2000)}
 let muMsg='';function muToast(m){muMsg=m;muDraw();muMsg=''}
 function muPickSlot(i){const s=FORM[U.form][i][0];
 $('muShT').textContent=`Choose a ${RN[s]}`;
@@ -528,6 +537,14 @@ button.pri:hover{background:#c22015}
 .xq{margin:4px 0 12px;padding:10px 12px;border-left:3px solid var(--y);background:#0b0b0b;border-radius:6px;font-size:15px;color:#fff}
 .xbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#000;font-weight:700;text-decoration:none;border-radius:10px;min-height:48px;padding:10px 16px;margin-top:6px}
 .xbtn:hover{background:#e8e8e8}
+.peek{position:fixed;left:50%;width:75vw;max-width:520px;transform:translate(-50%,10px) scale(.96);opacity:0;z-index:60;background:#111;border:2px solid #fbe122;border-radius:16px;padding:12px 16px;text-align:center;color:#fff;box-shadow:0 12px 30px #000a;transition:opacity .25s,transform .25s;cursor:pointer}
+.peek.on{opacity:1;transform:translate(-50%,0) scale(1)}
+.peek b{display:block;font:800 24px/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase;margin:4px 0 2px}
+.peek small{display:block;font-size:13px;color:#ffffffc0;line-height:1.3}
+.peek-r{display:inline-block;font:800 13px/1 "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:4px 10px;border-radius:99px}
+.peek.w{border-color:#2ecc71}.peek.w .peek-r{background:#2ecc71;color:#06280f}
+.peek.l{border-color:#da291c}.peek.l .peek-r{background:#da291c;color:#fff}
+.peek.d .peek-r{background:#fbe122;color:#111}
 .lb-out{margin:14px 0 0;padding:14px 16px;border-radius:12px;background:#fbe12214;border:1px dashed #fbe12266;color:#fff;font-size:15px;text-align:center}.lb-out b{color:#fbe122}
 .rshare{margin:14px 0 12px}.rshare-h{font:700 13px/1 "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#fbe122;margin:0 0 8px;text-align:center}
 .rshare-b{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
