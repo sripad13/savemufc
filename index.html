@@ -170,17 +170,17 @@ header p{margin:4px 0 14px;color:var(--mute)}
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT" hidden>
 <form class="gate-card" id="gateF" novalidate>
 <p class="gate-k">Before your first match</p>
-<h2 id="gateT">Sign in as the new United manager</h2>
-<p class="gate-sub">No account or password. Your name and country appear on the leaderboard.</p>
+<h2 id="gateT">Sign your Manchester United contract</h2>
+<p class="gate-sub">No account or password needed. Your name and country could appear on the leaderboard.</p>
 <label for="gN">Name <span class="req">required</span></label>
 <input id="gN" maxlength="20" autocomplete="nickname" required>
 <label for="gC">Country <span class="req">required</span></label>
 <select id="gC" required><option value="">Choose your country</option></select>
-<label for="gX">X username <span class="opt">optional</span></label>
+<label for="gX">X username <span class="opt">(optional)</span></label>
 <div class="gx"><span>@</span><input id="gX" maxlength="15" autocomplete="off" inputmode="text" placeholder="yourhandle"></div>
-<label for="gE">Email <span class="opt">optional</span></label>
+<label for="gE">Email <span class="opt">(optional)</span></label>
 <input id="gE" type="email" maxlength="80" autocomplete="email" placeholder="you@example.com">
-<p class="gate-note">Only used for The Sportzine newsletter. No spam, unsubscribe any time. Never shown on the leaderboard.</p>
+<p class="gate-note">Enter email for The Sportzine newsletter. We promise no spam.</p>
 <p class="gate-err" id="gErr" role="alert"></p>
 <button class="pri gate-go" type="submit">Start managing</button>
 </form>
@@ -452,6 +452,7 @@ button.pri:hover{background:#c22015}
 .gate-card h2{font-size:clamp(26px,6vw,32px);margin:4px 0 6px}
 .gate-sub{margin:0 0 10px;color:var(--mute);font-size:15px}
 .gate-card label{font-weight:700;font-size:14px;margin:12px 0 6px;display:flex;justify-content:space-between}
+.gate-card label:has(.opt){justify-content:flex-start;gap:6px}
 .gate-card .req{color:#ff8a80;font-weight:600;font-size:12px}.gate-card .opt{color:var(--mute);font-weight:400;font-size:12px}
 .gate-card input,.gate-card select{font:16px Barlow,sans-serif;width:100%;min-height:46px;padding:10px 12px;border-radius:10px;border:2px solid #3a3a3a;background:#0b0b0b;color:#fff}
 .gate-card input:focus,.gate-card select:focus{border-color:var(--y);outline:none}
