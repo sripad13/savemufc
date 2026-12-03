@@ -12,9 +12,9 @@
 </script>
 
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Save Manchester United – can you keep them up?</title>
+<title>Can you save Manchester United?</title>
 <meta name="description" content="United are 19th with 8 points and 25 games left. Pick the XI, formation and tactics for every real fixture and try to keep Manchester United in the Premier League.">
-<meta property="og:title" content="Save Manchester United">
+<meta property="og:title" content="Can you save Manchester United?">
 <meta property="og:description" content="19th. 8 points. 25 games left. Can you keep United up?">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://mufc.thesportzine.com/">
@@ -71,9 +71,8 @@ header p{margin:4px 0 14px;color:var(--mute)}
 </div>
 </div>
 <header class="hero"><div class="wrap">
-<p class="kick">The Sportzine · Fan game</p>
-<h1>Save Manchester United</h1>
-<p class="intro">December 2026, and United sit 19th with just 8 points from 13 games. The club has turned to you: pick the XI, formation and tactics for each of the 25 real fixtures left, and finish 17th or higher to keep them up.</p>
+<h1>Can you save Manchester United?</h1>
+<p class="intro">December 2026, and United sit 19th with just 8 points from 13 games. The club has turned to you: pick the XI, formation and tactics for each of the 25 real fixtures left and finish 17th or higher. Fall short of 30 points by gameweek 32 and the board will sack you.</p>
 <div class="ad">
 <!-- TheSportzine New -->
 <ins class="adsbygoogle"
@@ -167,6 +166,7 @@ header p{margin:4px 0 14px;color:var(--mute)}
 </section>
 
 </main>
+<div class="gate" id="note" role="dialog" aria-modal="true" hidden><div class="gate-card note-card" id="noteC"></div></div>
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT" hidden>
 <form class="gate-card" id="gateF" novalidate>
 <p class="gate-k">Before your first match</p>
@@ -236,7 +236,7 @@ function simOthers(opp){const left=25-U.rd;for(const t in U.tab){if(t==='Man Uni
 for(let k=0;k<n;k++){const r=(OPP[t]||77)-7,x=(r-74)/10,pw=Math.min(.75,Math.max(.12,.37+.17*x)),pd=.26,u=Math.random(),T=U.tab[t];
 if(u<pw){T[0]++;T[3]+=1+Math.floor(Math.random()*2)}else if(u<pw+pd)T[1]++;else{T[2]++;T[3]-=1+Math.floor(Math.random()*2)}}}}
 function scorer(){const c=[];FORM[U.form].forEach(([s],i)=>{const p=U.pl[U.xi[i]];if(p)for(let k=0;k<({GK:0,DF:1,MF:3,FW:6}[s]);k++)c.push(p)});return rnd(c)}
-function muPlay(){if(U.over||U.pend)return;if(U.xi.some(x=>x==null))return muToast('Fill every position first.');
+function muPlay(){if(U.over||U.pend)return;if(U.rd===0&&!U.started){if(attLeft()<=0)return limitOpen();attUse();U.started=true}if(U.xi.some(x=>x==null))return muToast('Fill every position first.');
 const[nm,home]=[FIX[U.rd][1],FIX[U.rd][2]],R=OPP[nm],[att,def]=muStrength(),M=MENT[U.ment],P=PRESS[U.press];
 const lu=1.3*Math.exp((att-R)/13)*(home?1.1:.88)*M[1]*P[1],lt=1.3*Math.exp((R-def)/13)*(home?.88:1.1)*M[2]*P[2];
 const a=poi(Math.min(lu,3.6)),b=poi(Math.min(lt,3.6)),r=a>b?'W':a===b?'D':'L';
@@ -252,11 +252,11 @@ const pos=table().findIndex(x=>x.t==='Man United')+1;
 U.bo=cl(U.bo+(r==='W'?6:r==='D'?1:-3)-(pos>=18&&U.rd>=10?1:0));
 if(r==='W'&&(!U.best||a-b>U.best.a-U.best.b||(a-b===U.best.a-U.best.b&&a>U.best.a)))U.best={a,b,nm,home};
 U.rd++;U.last={nm,home,a,b,r,goals,inj,subs:[]};U.log.unshift(`${r} ${home?'United '+a+'–'+b+' '+nm:nm+' '+b+'–'+a+' United'}`);
-if(U.bo<=0)U.over='sacked';else if(U.rd===25)U.over=table().findIndex(x=>x.t==='Man United')<17?'safe':'down';
+if(U.bo<=0)U.over='sacked';else if(U.rd===19&&table().find(x=>x.t==='Man United').pts<30)U.over='sacked32';else if(U.rd===25)U.over=table().findIndex(x=>x.t==='Man United')<17?'safe':'down';
 else if(U.rd%4===2&&U.ev.length)U.pend=U.ev.pop();
 if(U.over&&typeof gtag==='function')gtag('event','season_end',{outcome:U.over,points:table().find(x=>x.t==='Man United').pts});
 {const slots=FORM[U.form];U.xi.forEach((id,i)=>{if(id!=null&&U.pl[id].inj){const s=slots[i][0];let best=null,bv=-1e9;for(const p of U.pl){if(p.inj||U.xi.includes(p.id))continue;const v=effR(p,s);if(v>bv){bv=v;best=p}}U.xi[i]=best?best.id:null;if(best)U.last.subs.push(short(U.pl[id].n)+' → '+short(best.n))}})}
-U.view='match';muDraw()}
+U.view='match';muDraw();if(U.over){if(U.over.startsWith('sacked'))sackOpen();lbSubmit()}}
 function muChoose(i){const e=U.pend[i+2][1];if(e.mo)U.mo=cl(U.mo+e.mo);if(e.bo)U.bo=cl(U.bo+e.bo);if(e.fit)U.pl.forEach(p=>p.fit=Math.min(100,p.fit+e.fit));
 if(e.rate){U.pl.push({id:U.pl.length,n:'Loan centre-back',pos:'DF',r:80,fit:92,inj:0,g:0,app:0})}
 U.log.unshift(`Decision: ${U.pend[0]} → ${U.pend[i+2][0]}`);U.pend=null;muDraw()}
@@ -272,7 +272,7 @@ $('muShL').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const id=+b.da
 $('muSheet').classList.add('on')}
 $('muShX').onclick=()=>$('muSheet').classList.remove('on');$('muSheet').onclick=e=>{if(e.target.id==='muSheet')$('muSheet').classList.remove('on')};
 function muDraw(){const tb=table(),pos=tb.findIndex(x=>x.t==='Man United')+1,me=tb[pos-1],left=25-U.rd,safe=tb[16].pts;
-let h=(PROFILE?`<p class="mgr">Manager: <b>${esc(PROFILE.name)}</b>${PROFILE.country?' · '+esc(PROFILE.country):''} <button id="mgrEdit" class="linkbtn">Edit</button></p>`:'')+`<div class="mu-top"><div><b>${me.pts}</b><small>points</small></div><div><b class="${pos>=18?'mu-red':''}">${pos}${['th','st','nd','rd'][pos%10<4&&Math.floor(pos/10)!==1?pos%10:0]}</b><small>in the table</small></div><div><b>${left}</b><small>games left</small></div><div><b style="color:var(--y)">${Math.max(0,safe-me.pts+(pos>17?1:0))}</b><small>${pos>17?'points to safety':'points above 18th'}</small></div></div>`;
+let h=(PROFILE?`<p class="mgr">Manager: <b>${esc(PROFILE.name)}</b>${PROFILE.country?' · '+esc(PROFILE.country):''} <button id="mgrEdit" class="linkbtn">Edit</button><span class="att">${Math.max(0,attLeft())} of ${3+att().bonus} attempts left today</span></p>`:'')+`<div class="mu-top"><div><b>${me.pts}</b><small>points</small></div><div><b class="${pos>=18?'mu-red':''}">${pos}${['th','st','nd','rd'][pos%10<4&&Math.floor(pos/10)!==1?pos%10:0]}</b><small>in the table</small></div><div><b>${left}</b><small>games left</small></div><div><b style="color:var(--y)">${Math.max(0,safe-me.pts+(pos>17?1:0))}</b><small>${pos>17?'points to safety':'points above 18th'}</small></div></div>`;
 if(pos<=17)h=h.replace(/<b style="color:var\(--y\)">\d+<\/b>/,`<b style="color:var(--y)">${me.pts-tb[17].pts}</b>`);
 const meters=[['Morale',U.mo],['Board confidence',U.bo]].map(([k,v])=>`<div class="meter"><small>${k} · ${Math.round(v)}</small><div><i style="width:${v}%;background:${v<25?'var(--r)':v<50?'var(--y)':'var(--w)'}"></i></div></div>`).join('');
 h+=`<div class="meters" style="grid-template-columns:repeat(2,minmax(0,1fr))">${meters}</div>`;
@@ -282,8 +282,8 @@ else if(U.view==='lb'){h+=lbHtml()}
 else if(U.view==='table'){h+=`<table class="sq tbl"><tr><th class="n">#</th><th>Team</th><th class="n">P</th><th class="n">GD</th><th class="n">Pts</th></tr>${tb.map((x,i)=>`<tr class="${x.t==='Man United'?'me':''} ${i>=17?'rz':''}"><td class="n">${i+1}</td><td>${esc(x.t)}</td><td class="n">${x.p}</td><td class="n">${x.gd>0?'+':''}${x.gd}</td><td class="n">${x.pts}</td></tr>`).join('')}</table><p class="chip">Bottom three are relegated. Other results are simulated from each team's rating.</p>`}
 else{
 if(U.last){const L=U.last;h+=`<div class="res-card"><small class="chip">Full time</small><div class="sc" style="color:${L.r==='W'?'var(--w)':L.r==='L'?'#ff8a8a':'#fff'}">${L.home?'United '+L.a+'–'+L.b+' '+esc(L.nm):esc(L.nm)+' '+L.b+'–'+L.a+' United'}</div><ul>${L.goals.length?'<li>⚽ '+L.goals.map(esc).join(', ')+'</li>':''}${L.inj.length?'<li>Injured: '+L.inj.map(esc).join(', ')+'</li>':''}${L.subs.length?'<li>Replaced in your XI: '+L.subs.map(esc).join(', ')+'</li>':''}</ul></div>`}
-if(U.over){const m={safe:['United are safe!',`You finished ${pos}th on ${me.pts} points. Old Trafford breathes again.`],down:['Relegated.',`United finished ${pos}th on ${me.pts} points: their first relegation since 1974.`],sacked:['You have been sacked.','The board lost patience before the end of the season.']}[U.over];
-const bw=bestWin();h+=`<div class="ev"><h3 style="font-size:30px">${m[0]}</h3><p>${m[1]}${bw?' Best win: '+esc(bw)+'.':''}</p>${LB_URL?(U.sent?`<p class="lb-ok">Saved to the leaderboard${U.rank?`: you're <b>#${U.rank}</b>`:''}.</p>`:`<div class="lbf"><button id="lbGo" class="lbgo" ${LB.busy?'disabled':''}>${LB.busy?'Saving…':'Add my score to the leaderboard as '+esc(PROFILE?PROFILE.name:'')}</button>${LB.err?`<p class="lb-err">${esc(LB.err)}</p>`:''}</div>`):''}<button id="muR">Try again</button></div>`;if(LB_URL)h+=lbHtml()}
+if(U.over){const m={safe:['United are safe!',`You finished ${pos}th on ${me.pts} points. Old Trafford breathes again.`],down:['Relegated.',`United finished ${pos}th on ${me.pts} points: their first relegation since 1974.`],sacked:['You have been sacked.','The board lost patience before the end of the season.'],sacked32:['You have been sacked.',`United had ${me.pts} points after gameweek 32. The board needed at least 30.`]}[U.over];
+const bw=bestWin();h+=`<div class="ev"><h3 style="font-size:30px">${m[0]}</h3><p>${m[1]}${bw?' Best win: '+esc(bw)+'.':''}</p>${LB_URL?(U.sent?`<p class="lb-ok">Your score is on the leaderboard${U.rank?`: you're <b>#${U.rank}</b>`:''}.</p>`:LB.err?`<p class="lb-err">${esc(LB.err)}</p><button id="lbRetry">Retry saving</button> `:`<p class="lb-ok">Saving your score…</p>`):''}<button id="muR">${attLeft()>0?`Play again (${attLeft()} left today)`:'Play again'}</button></div>`;if(LB_URL)h+=lbHtml()}
 else if(U.pend){const e=U.pend;h+=`<div class="ev"><h3 style="font-size:24px">${esc(e[0])}</h3><p>${esc(e[1])}</p><div class="row"><button data-c="0">${esc(e[2][0])}</button><button data-c="1">${esc(e[3][0])}</button></div></div>`}
 else{const[d,nm,home]=FIX[U.rd],[att,def]=muStrength();
 h+=`<div class="fx"><div><small class="chip">Game ${U.rd+1} of 25 · ${d} · ${home?'Old Trafford':'Away'}</small><h3>${home?'United vs '+esc(nm):esc(nm)+' vs United'}</h3></div><small class="chip">Opponent ${OPP[nm]} · your attack ${Math.round(att)} · defence ${Math.round(def)}</small></div>
@@ -302,7 +302,7 @@ q('[data-f]').forEach(b=>b.onclick=()=>{U.form=b.dataset.f;muAuto();muDraw()});
 q('[data-m]').forEach(b=>b.onclick=()=>{U.ment=b.dataset.m;muDraw()});
 q('[data-pr]').forEach(b=>b.onclick=()=>{U.press=b.dataset.pr;muDraw()});
 q('[data-c]').forEach(b=>b.onclick=()=>muChoose(+b.dataset.c));
-const A=$('muAuto');if(A)A.onclick=()=>{muAuto();muDraw()};const K=$('muKO');if(K)K.onclick=muPlay;const R=$('muR');if(R)R.onclick=muNew;q('[data-v=lb]').forEach(b=>b.addEventListener('click',lbLoad));const G=$('lbGo');if(G)G.onclick=()=>{if(!PROFILE)return gateOpen(()=>lbSubmit());lbSubmit()};const ME=$('mgrEdit');if(ME)ME.onclick=()=>gateOpen()}
+const A=$('muAuto');if(A)A.onclick=()=>{muAuto();muDraw()};const K=$('muKO');if(K)K.onclick=muPlay;const R=$('muR');if(R)R.onclick=()=>{muNew();if(attLeft()<=0)limitOpen()};q('[data-v=lb]').forEach(b=>b.addEventListener('click',lbLoad));const G=$('lbRetry');if(G)G.onclick=()=>{LB.err=null;lbSubmit()};const ME=$('mgrEdit');if(ME)ME.onclick=()=>gateOpen()}
 /* ---------- LEADERBOARD ---------- */
 const LB_URL='https://script.google.com/macros/s/AKfycbzDwYfvgCjWqzsPhLMMiNFLNb7p2nCezS_7CgumC48Z6J9pacrBch9EP7vTQaRRCEXK2A/exec';
 const LB={rows:null,err:null,busy:false};
@@ -311,20 +311,50 @@ function bestWin(){const b=U.best;return b?`${b.a}–${b.b} vs ${b.nm} (${b.home
 function lbName(){try{return localStorage.getItem('mufc-name')||''}catch(e){return''}}
 function lbLoad(){if(!LB_URL||LB.busy)return;LB.busy=true;LB.err=null;muDraw();
 fetch(LB_URL).then(r=>r.json()).then(d=>{LB.rows=Array.isArray(d)?d:[]}).catch(()=>{LB.err='Could not load the leaderboard. Try again in a moment.'}).finally(()=>{LB.busy=false;muDraw()})}
-function lbSubmit(){if(!PROFILE||LB.busy||U.sent)return;const name=PROFILE.name;
-const me=table().find(x=>x.t==='Man United'),pos=table().findIndex(x=>x.t==='Man United')+1;
+function lbPayload(outcome){const tb=table(),me=tb.find(x=>x.t==='Man United'),pos=tb.findIndex(x=>x.t==='Man United')+1;
+return{name:PROFILE.name,country:PROFILE.country,x:PROFILE.x||'',points:me.pts,position:pos,outcome,gd:me.gd,bestWin:bestWin(),played:U.rd}}
+function lbSubmit(){if(!LB_URL||!PROFILE||!U.over||LB.busy||U.sent)return;
+const body=lbPayload(U.over.startsWith('sacked')?'sacked':U.over);
 LB.busy=true;LB.err=null;muDraw();
-fetch(LB_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({name,country:PROFILE.country,x:PROFILE.x||'',points:me.pts,position:pos,outcome:U.over,gd:me.gd,bestWin:bestWin(),played:U.rd})})
-.then(r=>r.json()).then(d=>{if(!d.ok)throw new Error(d.error||'rejected');U.sent=true;U.rank=d.rank||null;LB.rows=d.top||LB.rows;if(typeof gtag==='function')gtag('event','leaderboard_submit',{points:me.pts})})
-.catch(e=>{LB.err='Could not save your score. Please try again.'}).finally(()=>{LB.busy=false;muDraw()})}
+fetch(LB_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
+.then(r=>r.json()).then(d=>{if(!d.ok)throw new Error(d.error||'rejected');U.sent=true;U.rank=d.rank||null;LB.rows=d.top||LB.rows;if(typeof gtag==='function')gtag('event','leaderboard_submit',{points:body.points,outcome:body.outcome})})
+.catch(e=>{LB.err='Could not save your score.'}).finally(()=>{LB.busy=false;muDraw()})}
+// a season abandoned part-way is saved when the page is closed or left
+addEventListener('pagehide',()=>{if(!LB_URL||!PROFILE||!U||!U.started||U.over||U.sent||U.rd<1)return;
+const data=JSON.stringify(lbPayload('left'));U.sent=true;
+try{if(!navigator.sendBeacon(LB_URL,new Blob([data],{type:'text/plain;charset=utf-8'})))throw 0}catch(e){fetch(LB_URL,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:data}).catch(()=>{})}});
 function lbHtml(){const head=`<h3 class="lb-t">Leaderboard</h3><p class="chip">Most points at the end of the season. Ties go to goal difference.</p>`;
 if(LB.err&&!LB.rows)return head+`<p class="lb-err">${esc(LB.err)}</p>`;
 if(!LB.rows){if(!LB.busy)setTimeout(lbLoad,0);return head+`<p class="chip">Loading…</p>`}
 if(!LB.rows.length)return head+`<p class="chip">No scores yet. Finish a season to be the first.</p>`;
-const fin=r=>r.outcome==='sacked'?`Sacked after ${+r.played} games`:r.outcome==='down'?`Relegated (${ord(+r.position)})`:`Safe (${ord(+r.position)})`;
+const fin=r=>r.outcome==='left'?`Left after ${+r.played} games`:r.outcome==='sacked'?`Sacked after ${+r.played} games`:r.outcome==='down'?`Relegated (${ord(+r.position)})`:`Safe (${ord(+r.position)})`;
 return head+`<table class="sq lb"><tr><th class="n">#</th><th>Manager</th><th class="n">Pts</th><th>Finish</th><th>Best win</th></tr>${LB.rows.map((r,i)=>`<tr${U.sent&&U.rank===i+1?' class="me"':''}><td class="n">${i+1}</td><td class="lbm">${esc(r.name)}${r.country||r.x?`<small>${esc(r.country||'')}${r.country&&r.x?' · ':''}${r.x?`<a href="https://x.com/${encodeURIComponent(r.x)}" target="_blank" rel="noopener nofollow">@${esc(r.x)}</a>`:''}</small>`:''}</td><td class="n"><b>${+r.points}</b></td><td>${esc(fin(r))}</td><td>${esc(r.bestWin||'–')}</td></tr>`).join('')}</table>`}
 function cl(v){return Math.max(0,Math.min(100,v))}
 function poi(l){const L=Math.exp(-l);let k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1}
+/* ---------- DAILY ATTEMPTS ---------- */
+const ATT_BASE=3,ATT_MAX_BONUS=3,SHARE_TEXT="Can you save Manchester United from relegation? Try @TheSportzine's game - mufc.thesportzine.com";
+const SHARE_URL='https://x.com/intent/post?text='+encodeURIComponent(SHARE_TEXT);
+function dayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+let ATT_MEM=null;
+function att(){let a=ATT_MEM;try{a=JSON.parse(localStorage.getItem('mufc-att')||'null')||a}catch(e){}if(!a||a.d!==dayKey())a={d:dayKey(),used:0,bonus:0};return a}
+function attSave(a){ATT_MEM=a;try{localStorage.setItem('mufc-att',JSON.stringify(a))}catch(e){}}
+function attLeft(){const a=att();return ATT_BASE+a.bonus-a.used}
+function attUse(){const a=att();a.used++;attSave(a);if(typeof gtag==='function')gtag('event','season_start',{attempt:a.used})}
+/* ---------- POPUPS ---------- */
+function noteOpen(html){$('noteC').innerHTML=html;$('note').hidden=false;document.body.style.overflow='hidden';const f=$('noteC').querySelector('a,button');if(f)setTimeout(()=>f.focus(),30)}
+function noteClose(){$('note').hidden=true;document.body.style.overflow=''}
+function shareBtn(label){return`<a class="xbtn" id="xShare" href="${SHARE_URL}" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>${label}</a>`}
+function bindShare(after){const x=$('xShare');if(x)x.onclick=()=>{const a=att();if(a.bonus<ATT_MAX_BONUS){a.bonus++;attSave(a)}if(typeof gtag==='function')gtag('event','share',{method:'X',content_type:'game'});setTimeout(()=>{noteClose();muDraw();if(after)after()},400)}}
+function limitOpen(){const a=att(),canBonus=a.bonus<ATT_MAX_BONUS;
+noteOpen(`<p class="gate-k">Daily limit reached</p><h2>You've used today's ${ATT_BASE+a.bonus} attempts</h2>`+
+(canBonus?`<p class="gate-sub">Post the game on X to unlock one more attempt right now.</p><blockquote class="xq">${esc(SHARE_TEXT)}</blockquote>${shareBtn('Post on X for 1 more attempt')}`:`<p class="gate-sub">You've unlocked all the extra attempts for today.</p>`)+
+`<p class="gate-note">New attempts unlock at midnight.</p><button class="note-x" id="noteX">Close</button>`);
+bindShare();$('noteX').onclick=noteClose}
+function sackOpen(){const tb=table(),me=tb.find(x=>x.t==='Man United'),why=U.over==='sacked32'?`United had only <b>${me.pts} points</b> after gameweek 32. The board's target was 30, and they have decided to make a change.`:`Results and morale collapsed, and the board ran out of patience with ${U.rd} games played.`;
+noteOpen(`<p class="gate-k">Statement from the board</p><h2>You have been sacked</h2><p class="gate-sub">${why}</p><p class="gate-sub">Your ${me.pts} points ${LB_URL?'are being added to the leaderboard':'are your final total'}.</p>`+
+`<div class="note-row"><button class="pri" id="noteLb">See the leaderboard</button><button id="noteX">Close</button></div>`+
+(attLeft()>0?'':`<p class="gate-note">That was your last attempt today. Post the game on X to unlock another:</p>${att().bonus<ATT_MAX_BONUS?shareBtn('Post on X for 1 more attempt'):''}`));
+$('noteX').onclick=noteClose;$('noteLb').onclick=()=>{noteClose();U.view='lb';lbLoad();muDraw()};bindShare()}
 /* ---------- PLAYER PROFILE ---------- */
 const ISO='AF AL DZ AD AO AG AR AM AU AT AZ BS BH BD BB BY BE BZ BJ BT BO BA BW BR BN BG BF BI KH CM CA CV CF TD CL CN CO KM CG CD CR CI HR CU CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FJ FI FR GA GM GE DE GH GR GD GT GN GW GY HT HN HK HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI XK KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MR MU MX FM MD MC MN ME MA MZ MM NA NR NP NL NZ NI NE NG KP MK NO OM PK PW PS PA PG PY PE PH PL PT PR QA RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SK SI SB SO ZA KR SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TO TT TN TR TM TV UG UA AE GB US UY UZ VU VA VE VN YE ZM ZW'.split(' ');
 const COUNTRIES=(()=>{let dn=null;try{dn=new Intl.DisplayNames(['en'],{type:'region'})}catch(e){}
@@ -435,6 +465,14 @@ button.pri:hover{background:#c22015}
 .linkbtn{border:0;background:none;color:var(--y);text-decoration:underline;padding:0 4px;min-height:0;font-size:14px}
 .lbgo{background:#111;color:#fff;border-color:#111;width:100%}
 .lbm small{display:block;color:var(--mute);font-size:12px;font-weight:400}.lbm small a{color:var(--y)}
+.att{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.note-card h2{font-size:clamp(26px,6vw,34px);margin:4px 0 10px}
+.note-card .gate-sub b{color:#fff}
+.note-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.note-row button{flex:1}
+.note-x{margin-top:12px}
+.xq{margin:4px 0 12px;padding:10px 12px;border-left:3px solid var(--y);background:#0b0b0b;border-radius:6px;font-size:15px;color:#fff}
+.xbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#000;font-weight:700;text-decoration:none;border-radius:10px;min-height:48px;padding:10px 16px;margin-top:6px}
+.xbtn:hover{background:#e8e8e8}
 .foot a{color:#fff}
 .ad{margin:16px 0 0;min-height:0;overflow:hidden}
 .board .ad{margin:18px 0 6px}

@@ -121,7 +121,7 @@ function doPost(e) {
     gd >= -120 && gd <= 120 &&
     played >= 1 && played <= 25 &&
     points <= 8 + 3 * played &&
-    ['safe', 'down', 'sacked'].indexOf(outcome) > -1 &&
+    ['safe', 'down', 'sacked', 'left'].indexOf(outcome) > -1 &&
     (bestWin === '' || /^\d{1,2}–\d{1,2} vs [A-Za-z .&']{3,25} \((H|A)\)$/.test(bestWin));
   if (!valid) return json_({ ok: false, error: 'invalid score' });
 
