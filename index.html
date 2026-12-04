@@ -222,7 +222,7 @@ const SQUAD=[['Senne Lammens','GK',78],['Karl Darlow','GK',68],['Tom Heaton','GK
 ['Bruno Fernandes','MF',84],['Carlos Baleba','MF',79],['Youri Tielemans','MF',78],['Kobbie Mainoo','MF',77],['Andrey Santos','MF',77],['Mason Mount','MF',76],['Manuel Ugarte','MF',75],['Toby Collyer','MF',64],
 ['Matheus Cunha','FW',80],['Bryan Mbeumo','FW',80],['Amad Diallo','FW',78],['Benjamin Šeško','FW',77],['Marcus Rashford','FW',77],['Joshua Zirkzee','FW',74],['Shea Lacey','FW',65]];
 const short=n=>{const p=n.split(' ');return p.length>1?p.slice(1).join(' '):n};
-const OPP={'Arsenal':91.5,'Manchester City':90.5,'Liverpool':88.5,'Chelsea':85.5,'Brighton':84.5,'Tottenham':83.5,'Newcastle':83.5,'Aston Villa':82.5,'Brentford':81.5,'Bournemouth':81.5,'Leeds':79.5,'Everton':79.5,'Fulham':78.5,'Nottingham Forest':78.5,'Crystal Palace':77.5,'Hull City':76.5,'Sunderland':75.5,'Coventry City':75.5,'Ipswich Town':75.5};
+const OPP={'Arsenal':92.5,'Manchester City':91.5,'Liverpool':89.5,'Chelsea':86.5,'Brighton':85.5,'Tottenham':84.5,'Newcastle':84.5,'Aston Villa':83.5,'Brentford':82.5,'Bournemouth':82.5,'Leeds':80.5,'Everton':80.5,'Fulham':79.5,'Nottingham Forest':79.5,'Crystal Palace':78.5,'Hull City':77.5,'Sunderland':76.5,'Coventry City':76.5,'Ipswich Town':76.5};
 // table on 3 Dec 2026: W,D,L,GD
 const TAB0={'Arsenal':[9,2,1,10],'Manchester City':[7,2,3,8],'Brighton':[7,1,4,16],'Liverpool':[6,4,2,8],'Bournemouth':[6,3,3,5],'Brentford':[5,5,2,13],'Leeds':[5,5,2,8],'Tottenham':[5,3,4,3],'Hull City':[4,5,3,3],'Chelsea':[5,1,6,-1],'Everton':[4,4,3,-2],'Newcastle':[5,4,4,0],'Aston Villa':[3,6,3,-3],'Coventry City':[5,0,8,-9],'Nottingham Forest':[3,3,6,-5],'Ipswich Town':[3,3,7,-9],'Fulham':[2,5,4,-3],'Sunderland':[2,3,7,-11],'Man United':[1,5,7,-14],'Crystal Palace':[2,1,9,-16]};
 const FIX=[['Sat 5 Dec','Coventry City',1],['Sat 12 Dec','Crystal Palace',0],['Sat 19 Dec','Arsenal',0],['Sat 26 Dec','Nottingham Forest',1],['Wed 30 Dec','Sunderland',1],['Sat 2 Jan','Brighton',0],['Wed 6 Jan','Newcastle',1],['Sat 16 Jan','Aston Villa',0],['Sat 23 Jan','Liverpool',1],['Sat 30 Jan','Brentford',0],['Sat 6 Feb','Chelsea',1],['Wed 10 Feb','Brighton',1],['Sat 20 Feb','Nottingham Forest',0],['Sat 27 Feb','Arsenal',1],['Wed 3 Mar','Sunderland',0],['Sat 13 Mar','Everton',1],['Sat 20 Mar','Manchester City',0],['Sat 10 Apr','Hull City',1],['Sat 17 Apr','Ipswich Town',0],['Sat 24 Apr','Crystal Palace',1],['Sat 1 May','Coventry City',0],['Sat 8 May','Bournemouth',0],['Sat 15 May','Leeds',1],['Sun 23 May','Tottenham',0],['Sun 30 May','Fulham',1]];
@@ -292,7 +292,7 @@ const T=U.tab['Man United'],O=U.tab[nm];T[3]+=a-b;O[3]+=b-a;if(r==='W'){T[0]++;O
 simOthers(nm);
 const inj=[];const starters=new Set(U.xi);
 for(const p of U.pl){if(p.inj){p.inj--;p.fit=Math.min(100,p.fit+10);continue}
-if(starters.has(p.id)){p.app++;if(p.pos!=='GK')p.fit=Math.max(30,p.fit-P[3]-4+Math.floor(Math.random()*4));if(Math.random()<(p.fit<60?.06:.025)){p.inj=1+Math.floor(Math.random()*4);inj.push(short(p.n)+' ('+p.inj+(p.inj>1?' games':' game')+')')}}
+if(starters.has(p.id)){p.app++;if(p.pos!=='GK')p.fit=Math.max(30,p.fit-Math.round((P[3]+4-Math.floor(Math.random()*4))*.7));if(Math.random()<(p.fit<60?.06:.025)){p.inj=1+Math.floor(Math.random()*4);inj.push(short(p.n)+' ('+p.inj+(p.inj>1?' games':' game')+')')}}
 else p.fit=Math.min(100,p.fit+14)}
 U.mo=cl(U.mo+(r==='W'?9:r==='D'?2:-7));
 const pos=table().findIndex(x=>x.t==='Man United')+1;
