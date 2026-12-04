@@ -344,6 +344,7 @@ else if(U.pend){const e=U.pend;h+=`<div class="ev"><h2 class="h3" style="font-si
 else{const[d,nm,home]=FIX[U.rd],[att,def]=muStrength();
 h+=`<div class="fx"><div><small class="chip">Game ${U.rd+1} of 25 · ${d} · ${home?'Old Trafford':'Away'}</small><h2 class="h3">${home?'United vs '+esc(nm):esc(nm)+' vs United'}</h2></div><small class="chip">Opponent ${Math.round(OPP[nm])} · your attack ${Math.round(att)} · defence ${Math.round(def)}</small></div>
 <div class="pitch"><i class="cc"></i>${FORM[U.form].map(([s,x,y],i)=>{const p=U.pl[U.xi[i]];return`<button class="tok ${s==='GK'?'gk':''} ${p?'':'empty'} ${p&&posPen(p,s)>=5?'bad':''}" style="left:${x}%;top:${y}%" data-s="${i}" aria-label="${RN[s]}"><span class="s">${p?Math.round(effR(p,s)):'+'}</span><em>${p?esc(short(p.n)):s}</em></button>`}).join('')}</div>
+<p class="issue">Facing an issue? Let <a href="https://x.com/falsewinger" target="_blank" rel="noopener">@falsewinger</a> know.</p>
 <p class="chip" style="justify-content:center;width:100%">Tap a player to swap them. Numbers include fitness and morale.</p>
 <div class="ctl"><div><div class="lbl">Formation</div><div class="seg">${Object.keys(FORM).map(f=>`<button data-f="${f}" aria-pressed="${U.form===f}">${f}</button>`).join('')}</div></div>
 <div><div class="lbl">Mentality</div><div class="seg">${Object.entries(MENT).map(([k,v])=>`<button data-m="${k}" aria-pressed="${U.ment===k}">${v[0]}</button>`).join('')}</div></div>
@@ -550,6 +551,7 @@ button.pri:hover{background:#c22015}
 .xq{margin:4px 0 12px;padding:10px 12px;border-left:3px solid var(--y);background:#0b0b0b;border-radius:6px;font-size:15px;color:#fff}
 .xbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#000;font-weight:700;text-decoration:none;border-radius:10px;min-height:48px;padding:10px 16px;margin-top:6px}
 .xbtn:hover{background:#e8e8e8}
+.issue{margin:10px 0 0;font-size:14px;color:#ffffffb0;text-align:center}.issue a{color:#fbe122;font-weight:600;text-decoration:none}.issue a:hover{text-decoration:underline}
 .news{margin:22px 0 10px;border-top:1px solid #ffffff22;padding-top:14px}
 .news-h{font:800 26px/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#fff;margin:0 0 6px}
 .news-l{list-style:none;padding:0;margin:0}
