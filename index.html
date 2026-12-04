@@ -292,7 +292,7 @@ const T=U.tab['Man United'],O=U.tab[nm];T[3]+=a-b;O[3]+=b-a;if(r==='W'){T[0]++;O
 simOthers(nm);
 const inj=[];const starters=new Set(U.xi);
 for(const p of U.pl){if(p.inj){p.inj--;p.fit=Math.min(100,p.fit+10);continue}
-if(starters.has(p.id)){p.app++;p.fit=Math.max(30,p.fit-P[3]-4+Math.floor(Math.random()*4));if(Math.random()<(p.fit<60?.06:.025)){p.inj=1+Math.floor(Math.random()*4);inj.push(short(p.n)+' ('+p.inj+(p.inj>1?' games':' game')+')')}}
+if(starters.has(p.id)){p.app++;if(p.pos!=='GK')p.fit=Math.max(30,p.fit-P[3]-4+Math.floor(Math.random()*4));if(Math.random()<(p.fit<60?.06:.025)){p.inj=1+Math.floor(Math.random()*4);inj.push(short(p.n)+' ('+p.inj+(p.inj>1?' games':' game')+')')}}
 else p.fit=Math.min(100,p.fit+14)}
 U.mo=cl(U.mo+(r==='W'?9:r==='D'?2:-7));
 const pos=table().findIndex(x=>x.t==='Man United')+1;
