@@ -20,9 +20,15 @@ jobs:
       - uses: actions/checkout@v4
       - name: Test leaderboard script
         run: node --test tests/code.test.js
+      - name: Stage site (game also served at /save-mufc/)
+        run: |
+          mkdir -p _site
+          cp -r $(ls -A | grep -vxE '\.git|\.github|tests|scripts|design|leaderboard|README.md|_site') _site/
+          mkdir -p _site/save-mufc
+          cp index.html _site/save-mufc/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4

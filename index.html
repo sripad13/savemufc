@@ -452,6 +452,7 @@ const err=!name?'Please enter your name.':!country?'Please choose your country.'
 if(err){$('gErr').textContent=err;return}
 const isNew=!PROFILE;PROFILE={name,country,x,email,synced:false};profileSave();profileSync();
 if(typeof gtag==='function')gtag('event',isNew?'profile_created':'profile_updated',{has_email:!!email,has_x:!!x});
+if(isNew&&!/\/save-mufc\/?$/.test(location.pathname)){location.href='/save-mufc/';return}
 gateClose();muDraw();const t=gateThen;gateThen=null;if(t)t()};
 if(PROFILE)profileSync();
 muNew();
@@ -640,7 +641,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!P.hidden){set(fals
 P.querySelector('a.cur').addEventListener('click',e=>{e.preventDefault();set(false);scrollTo({top:0,behavior:'smooth'})});}</script>
 <script>
 (function(){
-  fetch('news.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+  fetch('/news.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
     var items=(d.items||[]).slice(0,3);if(!items.length)return;
     var ul=document.getElementById('newsL');
     items.forEach(function(it){
