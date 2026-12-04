@@ -448,9 +448,16 @@ function gateOpen(then){gateThen=then||null;const g=$('gate');
 if(PROFILE){$('gN').value=PROFILE.name;$('gC').value=PROFILE.country;$('gX').value=PROFILE.x||'';$('gE').value=PROFILE.email||''}
 $('gErr').textContent='';g.hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$('gN').focus(),30)}
 function gateClose(){$('gate').hidden=true;document.body.style.overflow=''}
+function vulgar(v){
+const L={'0':'o','1':'i','3':'e','4':'a','5':'s','7':'t','@':'a','$':'s','!':'i'};
+const n=String(v||'').toLowerCase().replace(/[013457@$!]/g,c=>L[c]);
+const flat=n.replace(/[^a-z]/g,'').replace(/scunthorpe/g,'');
+if(/fuck|fuk|cunt|nigg|faggot|fagot|bitch|asshole|slut|whore|retard/.test(flat))return true;
+return n.split(/[^a-z]+/).some(t=>['shit','ass','dick','cock','piss','prick','twat','wank','bastard','tit','tits','pussy','bollocks','arse'].includes(t));
+}
 $('gateF').onsubmit=e=>{e.preventDefault();
 const name=$('gN').value.replace(/[<>"'`]/g,'').replace(/\s+/g,' ').trim().slice(0,20),country=$('gC').value,x=$('gX').value.trim().replace(/^@+/,''),email=$('gE').value.trim();
-const err=!name?'Please enter your name.':!country?'Please choose your country.':(x&&!/^[A-Za-z0-9_]{1,15}$/.test(x))?'X usernames use only letters, numbers and _ (up to 15).':(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))?'That email address doesn’t look right.':'';
+const err=vulgar(name)||vulgar(x)||vulgar(email)?'Please remove offensive words from your details.':!name?'Please enter your name.':!country?'Please choose your country.':(x&&!/^[A-Za-z0-9_]{1,15}$/.test(x))?'X usernames use only letters, numbers and _ (up to 15).':(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))?'That email address doesn’t look right.':'';
 if(err){$('gErr').textContent=err;return}
 const isNew=!PROFILE;PROFILE={name,country,x,email,synced:false};profileSave();profileSync();
 if(typeof gtag==='function')gtag('event',isNew?'profile_created':'profile_updated',{has_email:!!email,has_x:!!x});

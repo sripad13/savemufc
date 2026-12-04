@@ -68,10 +68,20 @@ function append_(sh, row) {
   return true;
 }
 
+// Blocks offensive words in any signup field. Mirrors vulgar() in index.html.
+function vulgar_(v) {
+  const L = {'0':'o','1':'i','3':'e','4':'a','5':'s','7':'t','@':'a','$':'s','!':'i'};
+  const n = String(v || '').toLowerCase().replace(/[013457@$!]/g, c => L[c]);
+  const flat = n.replace(/[^a-z]/g, '').replace(/scunthorpe/g, '');
+  if (/fuck|fuk|cunt|nigg|faggot|fagot|bitch|asshole|slut|whore|retard/.test(flat)) return true;
+  return n.split(/[^a-z]+/).some(t => ['shit','ass','dick','cock','piss','prick','twat','wank','bastard','tit','tits','pussy','bollocks','arse'].indexOf(t) >= 0);
+}
+
 function savePlayer_(d) {
   const name = cleanName_(d.name), country = cleanCountry_(d.country), x = cleanX_(d.x);
   const email = String(d.email || '').trim().slice(0, 80);
   if (!name || !country) return json_({ ok: false, error: 'invalid player' });
+  if (vulgar_(name) || vulgar_(x) || vulgar_(email)) return json_({ ok: false, error: 'offensive words' });
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json_({ ok: false, error: 'invalid email' });
   const cache = CacheService.getScriptCache();
   const key = 'p:' + name.toLowerCase() + ':' + email.toLowerCase();
@@ -130,6 +140,7 @@ function doPost(e) {
   const name = cleanName_(d.name);
   const country = cleanCountry_(d.country);
   const x = cleanX_(d.x);
+  if (vulgar_(name) || vulgar_(x)) return json_({ ok: false, error: 'offensive words' });
   const points = Math.round(Number(d.points));
   const position = Math.round(Number(d.position));
   const gd = Math.round(Number(d.gd));
