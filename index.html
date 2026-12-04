@@ -175,6 +175,10 @@ header p{margin:4px 0 14px;color:var(--mute)}
 </script>
 </div>
 <p class="chip">Fixtures, squad and starting table are real (early December 2026). Player and team ratings are estimates. Everything after kick-off is simulated.</p>
+<section class="news" id="news" aria-labelledby="newsH" hidden>
+<h2 class="news-h" id="newsH">Latest news on The Sportzine</h2>
+<ul class="news-l" id="newsL"></ul>
+</section>
 <div class="sheet" id="muSheet"><div>
 <div class="row" style="justify-content:space-between"><h2 class="h3" id="muShT" style="font-size:22px"></h2><button id="muShX">Close</button></div>
 <div class="pick" id="muShL"></div>
@@ -546,6 +550,17 @@ button.pri:hover{background:#c22015}
 .xq{margin:4px 0 12px;padding:10px 12px;border-left:3px solid var(--y);background:#0b0b0b;border-radius:6px;font-size:15px;color:#fff}
 .xbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#000;font-weight:700;text-decoration:none;border-radius:10px;min-height:48px;padding:10px 16px;margin-top:6px}
 .xbtn:hover{background:#e8e8e8}
+.news{margin:22px 0 10px;border-top:1px solid #ffffff22;padding-top:14px}
+.news-h{font:800 26px/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#fff;margin:0 0 6px}
+.news-l{list-style:none;padding:0;margin:0}
+.news-l li{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-top:1px dotted #ffffff30}
+.news-l li:first-child{border-top:0}
+.news-im{flex:0 0 150px;height:96px;border-radius:8px;overflow:hidden;background:#da291c;display:grid;place-items:center;font:900 30px "Barlow Condensed",sans-serif;color:#fbe122}
+.news-im img{width:100%;height:100%;object-fit:cover;display:block}
+.news-t{display:block;font:700 18px/1.25 Barlow,sans-serif;color:#fff;text-decoration:none}
+.news-t:hover,.news-t:focus-visible{color:#fbe122;text-decoration:underline}
+.news-b{display:block;margin-top:6px;font-size:13px;color:#9aa0aa}
+@media(max-width:480px){.news-im{flex-basis:110px;height:74px}.news-t{font-size:16px}}
 h2:where(.h3){font-size:1.17em;margin:0;line-height:1.05;text-wrap:balance}
 .fx h2.h3{font-size:clamp(22px,4.5vw,30px)}
 .ad{min-height:280px;position:relative}
@@ -621,5 +636,26 @@ L.addEventListener('click',e=>{e.preventDefault();set(P.hidden);if(!P.hidden)P.q
 document.addEventListener('click',e=>{if(!P.hidden&&!P.contains(e.target)&&!L.contains(e.target))set(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!P.hidden){set(false);L.focus()}});
 P.querySelector('a.cur').addEventListener('click',e=>{e.preventDefault();set(false);scrollTo({top:0,behavior:'smooth'})});}</script>
+<script>
+(function(){
+  fetch('news.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+    var items=(d.items||[]).slice(0,3);if(!items.length)return;
+    var ul=document.getElementById('newsL');
+    items.forEach(function(it){
+      var li=document.createElement('li');
+      var im=document.createElement('div');im.className='news-im';
+      if(it.image){var img=document.createElement('img');img.loading='lazy';img.alt='';img.onerror=function(){im.textContent='TS';img.remove()};img.src=it.image;im.appendChild(img)}
+      else{im.textContent='TS'}
+      var body=document.createElement('div');
+      var a=document.createElement('a');a.className='news-t';a.href=it.link;a.target='_blank';a.rel='noopener';a.textContent=it.title;
+      var b=document.createElement('span');b.className='news-b';
+      var when=new Date(it.date).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+      b.textContent=(it.author?it.author+' · ':'')+when;
+      body.appendChild(a);body.appendChild(b);li.appendChild(im);li.appendChild(body);ul.appendChild(li);
+    });
+    document.getElementById('news').hidden=false;
+  }).catch(function(){});
+})();
+</script>
 </body>
 </html>
