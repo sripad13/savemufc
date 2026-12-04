@@ -342,12 +342,12 @@ if(U.over){const m={safe:['United are safe!',`You finished ${pos}th on ${me.pts}
 const bw=bestWin();h+=`<div class="ev"><h2 class="h3" style="font-size:30px">${m[0]}</h2><p>${m[1]}${bw?' Best win: '+esc(bw)+'.':''}</p>${LB_URL?(U.sent?`<p class="lb-ok">Your score is on the leaderboard${U.rank?`: you're <b>#${U.rank}</b>`:''}.</p>`:LB.err?`<p class="lb-err">${esc(LB.err)}</p><button id="lbRetry">Retry saving</button> `:`<p class="lb-ok">Saving your score…</p>`):''}${resultShare()}${chelseaCta()}<button id="muR">${attLeft()>0?`Play again (${attLeft()} left today)`:'Play again'}</button></div>`;if(LB_URL)h+=lbHtml()}
 else if(U.pend){const e=U.pend;h+=`<div class="ev"><h2 class="h3" style="font-size:24px">${esc(e[0])}</h2><p>${esc(e[1])}</p><div class="row"><button data-c="0">${esc(e[2][0])}</button><button data-c="1">${esc(e[3][0])}</button></div></div>`}
 else{const[d,nm,home]=FIX[U.rd],[att,def]=muStrength();
-h+=`<div class="fx"><div><small class="chip">Game ${U.rd+1} of 25 · ${d} · ${home?'Old Trafford':'Away'}</small><h2 class="h3">${home?'United vs '+esc(nm):esc(nm)+' vs United'}</h2></div><small class="chip">Opponent ${Math.round(OPP[nm])} · your attack ${Math.round(att)} · defence ${Math.round(def)}</small></div>
-<div class="pitch"><i class="cc"></i>${FORM[U.form].map(([s,x,y],i)=>{const p=U.pl[U.xi[i]];return`<button class="tok ${s==='GK'?'gk':''} ${p?'':'empty'} ${p&&posPen(p,s)>=5?'bad':''}" style="left:${x}%;top:${y}%" data-s="${i}" aria-label="${RN[s]}"><span class="s">${p?Math.round(effR(p,s)):'+'}</span><em>${p?esc(short(p.n)):s}</em></button>`}).join('')}</div>
-<p class="issue">Facing an issue? Let <a href="https://x.com/falsewinger" target="_blank" rel="noopener">@falsewinger</a> know.</p>
+h+=`
 <p class="chip" style="justify-content:center;width:100%">Tap a player to swap them. Numbers include fitness and morale.</p>
-<div class="ctl"><div><div class="lbl">Formation</div><div class="seg">${Object.keys(FORM).map(f=>`<button data-f="${f}" aria-pressed="${U.form===f}">${f}</button>`).join('')}</div></div>
-<div><div class="lbl">Mentality</div><div class="seg">${Object.entries(MENT).map(([k,v])=>`<button data-m="${k}" aria-pressed="${U.ment===k}">${v[0]}</button>`).join('')}</div></div>
+<div class="pitch"><i class="cc"></i>${FORM[U.form].map(([s,x,y],i)=>{const p=U.pl[U.xi[i]];return`<button class="tok ${s==='GK'?'gk':''} ${p?'':'empty'} ${p&&posPen(p,s)>=5?'bad':''}" style="left:${x}%;top:${y}%" data-s="${i}" aria-label="${RN[s]}"><span class="s">${p?Math.round(effR(p,s)):'+'}</span><em>${p?esc(short(p.n)):s}</em></button>`}).join('')}<select class="fsel" aria-label="Formation">${Object.keys(FORM).map(f=>`<option ${U.form===f?'selected':''}>${f}</option>`).join('')}</select></div>
+<p class="issue">Facing an issue? Let <a href="https://x.com/falsewinger" target="_blank" rel="noopener">@falsewinger</a> know.</p>
+<div class="fx"><div><small class="chip">Game ${U.rd+1} of 25 · ${d} · ${home?'Old Trafford':'Away'}</small><h2 class="h3">${home?'United vs '+esc(nm):esc(nm)+' vs United'}</h2></div><small class="chip">Opponent ${Math.round(OPP[nm])} · your attack ${Math.round(att)} · defence ${Math.round(def)}</small></div>
+<div class="ctl"><div><div class="lbl">Mentality</div><div class="seg">${Object.entries(MENT).map(([k,v])=>`<button data-m="${k}" aria-pressed="${U.ment===k}">${v[0]}</button>`).join('')}</div></div>
 <div><div class="lbl">Pressing <small>(higher press tires players more)</small></div><div class="seg">${Object.entries(PRESS).map(([k,v])=>`<button data-pr="${k}" aria-pressed="${U.press===k}">${v[0]}</button>`).join('')}</div></div>
 <div class="row"><button id="muAuto">Auto-pick best XI</button><button class="pri" id="muKO" style="flex:1">Kick off</button></div>
 ${muMsg?`<p class="mu-red" style="margin:0">${esc(muMsg)}</p>`:''}</div>`}
@@ -355,7 +355,7 @@ h+=`<div class="log">${U.log.length?U.log.map(esc).join('<br>'):'Results will ap
 $('mu').innerHTML=h;const q=s=>$('mu').querySelectorAll(s);
 q('[data-v]').forEach(b=>b.onclick=()=>{U.view=b.dataset.v;muDraw()});
 q('[data-s]').forEach(b=>b.onclick=()=>muPickSlot(+b.dataset.s));
-q('[data-f]').forEach(b=>b.onclick=()=>{U.form=b.dataset.f;muAuto();muDraw()});
+const FS=$('mu').querySelector('.fsel');if(FS)FS.onchange=()=>{U.form=FS.value;muAuto();muDraw()};
 q('[data-m]').forEach(b=>b.onclick=()=>{U.ment=b.dataset.m;muDraw()});
 q('[data-pr]').forEach(b=>b.onclick=()=>{U.press=b.dataset.pr;muDraw()});
 q('[data-c]').forEach(b=>b.onclick=()=>muChoose(+b.dataset.c));
@@ -553,6 +553,7 @@ button.pri:hover{background:#c22015}
 .xq{margin:4px 0 12px;padding:10px 12px;border-left:3px solid var(--y);background:#0b0b0b;border-radius:6px;font-size:15px;color:#fff}
 .xbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#000;font-weight:700;text-decoration:none;border-radius:10px;min-height:48px;padding:10px 16px;margin-top:6px}
 .xbtn:hover{background:#e8e8e8}
+.fsel{position:absolute;left:3%;top:86%;z-index:2;min-height:34px;padding:4px 8px;font:700 14px Barlow,sans-serif;border-radius:8px;border:1px solid #ffffffaa;background:#061022;color:#fff;max-width:42%}
 .ch-cta{margin:14px 0 6px;padding:14px 16px;border-radius:12px;background:#0f2a5c;border:1px solid #6fa8ff66;text-align:center}.ch-cta p{margin:0 0 10px;font-size:15px;color:#ffffffe0}.ch-btn{display:inline-block;padding:12px 18px;border-radius:10px;background:#034694;color:#fff;font:800 17px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.04em;text-decoration:none;border:1px solid #6fa8ff}.ch-btn:hover{filter:brightness(1.15)}
 .issue{margin:10px 0 0;font-size:14px;color:#ffffffb0;text-align:center}.issue a{color:#fbe122;font-weight:600;text-decoration:none}.issue a:hover{text-decoration:underline}
 .news{margin:22px 0 10px;border-top:1px solid #ffffff22;padding-top:14px}
