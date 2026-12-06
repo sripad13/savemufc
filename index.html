@@ -250,7 +250,8 @@ const MU_EV=[
 ['Protest outside Old Trafford','Fans are marching against the owners before the game.',['Speak to the supporters',{mo:5,bo:-3}],['Keep focused on football',{mo:-3,bo:2}]],
 ['Warm-weather training camp','Five days in Dubai during a short break.',['Go',{fit:12,bo:-4}],['Stay at Carrington',{mo:2}]],
 ['Pundits say you are "already down"','The TV studios are writing United off.',['Fire back in the press conference',{mo:8,bo:-4}],['Say nothing',{bo:4}]],
-['Sports psychologist available','The players look tense in tight games.',['Bring her in',{mo:8,bo:-3}],['Not needed',{}]]];
+['Sports psychologist available','The players look tense in tight games.',['Bring her in',{mo:8,bo:-3}],['Not needed',{}]],
+['Training ground blockaded','Fans have blocked the training ground exit again.',['Talk to them',{mo:5,bo:-2}],['Leave via another exit',{mo:-4,bo:1}]]];
 let U;
 function posPen(p,r){const R=p.roles;if(R.includes(r))return 0;
 if(r==='LWB'&&R.includes('LB')||r==='RWB'&&R.includes('RB'))return 0;
@@ -263,7 +264,7 @@ if(pf.has(f))return 5;
 if(f==='D'&&pf.has('M')||f==='M'&&(pf.has('D')||pf.has('A'))||f==='A'&&pf.has('M'))return 10;
 return 18}
 const effR=(p,slot)=>p.r-posPen(p,slot)+(p.fit-90)*.22+(U.mo-50)/12;
-function muNew(){U={pl:SQUAD.map(([n,pos,r],i)=>({id:i,n,pos,r,fit:88+Math.floor(Math.random()*10),inj:0,g:0,app:0})),form:'4-2-3-1',ment:'bal',press:'mid',xi:[],rd:0,mo:40,bo:50,tab:JSON.parse(JSON.stringify(TAB0)),last:null,best:null,sent:false,rank:null,ev:shuffle(MU_EV),pend:null,over:null,view:'match',log:[]};U.pl.forEach(p=>{if(START_INJ[p.n]){p.inj=START_INJ[p.n];p.fit=85}});U.pl.forEach(p=>{p.roles=ROLES[p.n]||DEFROLE[p.pos]});muAuto();muDraw()}
+function muNew(){U={pl:SQUAD.map(([n,pos,r],i)=>({id:i,n,pos,r,fit:88+Math.floor(Math.random()*10),inj:0,g:0,app:0})),form:'4-2-3-1',ment:'bal',press:'mid',xi:[],rd:0,mo:40,bo:50,tab:JSON.parse(JSON.stringify(TAB0)),last:null,best:null,sent:false,rank:null,ev:shuffle(MU_EV).slice(0,3),pend:null,over:null,view:'match',log:[]};U.pl.forEach(p=>{if(START_INJ[p.n]){p.inj=START_INJ[p.n];p.fit=85}});U.pl.forEach(p=>{p.roles=ROLES[p.n]||DEFROLE[p.pos]});muAuto();muDraw()}
 const START_INJ={'Manuel Ugarte':25,'Benjamin Šeško':5,'Carlos Baleba':7};
 const injTxt=p=>p.inj>=25-U.rd?'out for the season':`out ${p.inj} game${p.inj>1?'s':''}`;
 function muAuto(){const slots=FORM[U.form],av=U.pl.filter(p=>!p.inj);
