@@ -13,20 +13,20 @@
 
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Can you save Manchester United?</title>
-<meta name="description" content="United are 19th with 8 points and 25 games left. Pick the XI, formation and tactics for every real fixture and try to keep Manchester United in the Premier League.">
+<meta name="description" content="United are 18th with 11 points and 24 games left. Pick the XI, formation and tactics for every real fixture and try to keep Manchester United in the Premier League.">
 <meta property="og:title" content="Can you save Manchester United?">
-<meta property="og:description" content="19th. 8 points. 25 games left. Can you keep United up?">
+<meta property="og:description" content="18th. 11 points. 24 games left. Can you keep United up?">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://mufc.thesportzine.com/">
 <meta property="og:site_name" content="The Sportzine">
 <meta property="og:image" content="https://mufc.thesportzine.com/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Can you save Manchester United? 19th, 8 points, 25 games left. Pick the XI and survive 25 fixtures.">
+<meta property="og:image:alt" content="Can you save Manchester United? 18th, 11 points, 24 games left. Pick the XI and survive 24 fixtures.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@TheSportzine">
 <meta name="twitter:title" content="Can you save Manchester United?">
-<meta name="twitter:description" content="19th. 8 points. 25 games left. Pick the XI and try to keep United up.">
+<meta name="twitter:description" content="18th. 11 points. 24 games left. Pick the XI and try to keep United up.">
 <meta name="twitter:image" content="https://mufc.thesportzine.com/og-image.jpg">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
@@ -90,7 +90,7 @@ header p{margin:4px 0 14px;color:var(--mute)}
 </div>
 <header class="hero"><div class="wrap">
 <h1>Can you save Manchester United?</h1>
-<p class="intro">December 2026, and United sit 19th with just 8 points from 13 games. The club has turned to you: pick the XI, formation and tactics for each of the 25 real fixtures left and finish 17th or higher. Fall short of 30 points by gameweek 34 and the board will sack you.</p>
+<p class="intro">December 2026, and United sit 18th with just 11 points from 14 games. The club has turned to you: pick the XI, formation and tactics for each of the 24 real fixtures left and finish 17th or higher. Fall short of 30 points by gameweek 34 and the board will sack you.</p>
 <div class="ad">
 <!-- TheSportzine New -->
 <ins class="adsbygoogle"
@@ -226,8 +226,8 @@ const SQUAD=[['Senne Lammens','GK',78],['Karl Darlow','GK',68],['Tom Heaton','GK
 const short=n=>{const p=n.split(' ');return p.length>1?p.slice(1).join(' '):n};
 const OPP={'Arsenal':92.5,'Manchester City':91.5,'Liverpool':89.5,'Chelsea':86.5,'Brighton':85.5,'Tottenham':84.5,'Newcastle':84.5,'Aston Villa':83.5,'Brentford':82.5,'Bournemouth':82.5,'Leeds':80.5,'Everton':80.5,'Fulham':79.5,'Nottingham Forest':79.5,'Crystal Palace':78.5,'Hull City':77.5,'Sunderland':76.5,'Coventry City':76.5,'Ipswich Town':76.5};
 // table on 3 Dec 2026: W,D,L,GD
-const TAB0={'Arsenal':[9,2,1,10],'Manchester City':[7,2,3,8],'Brighton':[7,1,4,16],'Liverpool':[6,4,2,8],'Bournemouth':[6,3,3,5],'Brentford':[5,5,2,13],'Leeds':[5,5,2,8],'Tottenham':[5,3,4,3],'Hull City':[4,5,3,3],'Chelsea':[5,1,6,-1],'Everton':[4,4,3,-2],'Newcastle':[5,4,4,0],'Aston Villa':[3,6,3,-3],'Coventry City':[5,0,8,-9],'Nottingham Forest':[3,3,6,-5],'Ipswich Town':[3,3,7,-9],'Fulham':[2,5,4,-3],'Sunderland':[2,3,7,-11],'Man United':[1,5,7,-14],'Crystal Palace':[2,1,9,-16]};
-const FIX=[['Sat 5 Dec','Coventry City',1],['Sat 12 Dec','Crystal Palace',0],['Sat 19 Dec','Arsenal',0],['Sat 26 Dec','Nottingham Forest',1],['Wed 30 Dec','Sunderland',1],['Sat 2 Jan','Brighton',0],['Wed 6 Jan','Newcastle',1],['Sat 16 Jan','Aston Villa',0],['Sat 23 Jan','Liverpool',1],['Sat 30 Jan','Brentford',0],['Sat 6 Feb','Chelsea',1],['Wed 10 Feb','Brighton',1],['Sat 20 Feb','Nottingham Forest',0],['Sat 27 Feb','Arsenal',1],['Wed 3 Mar','Sunderland',0],['Sat 13 Mar','Everton',1],['Sat 20 Mar','Manchester City',0],['Sat 10 Apr','Hull City',1],['Sat 17 Apr','Ipswich Town',0],['Sat 24 Apr','Crystal Palace',1],['Sat 1 May','Coventry City',0],['Sat 8 May','Bournemouth',0],['Sat 15 May','Leeds',1],['Sun 23 May','Tottenham',0],['Sun 30 May','Fulham',1]];
+const TAB0={'Arsenal':[9,2,1,10],'Manchester City':[7,2,3,8],'Brighton':[7,1,4,16],'Liverpool':[6,4,2,8],'Bournemouth':[6,3,3,5],'Brentford':[5,5,2,13],'Leeds':[5,5,2,8],'Tottenham':[5,3,4,3],'Hull City':[4,5,3,3],'Chelsea':[5,1,6,-1],'Everton':[4,4,3,-2],'Newcastle':[5,4,4,0],'Aston Villa':[3,6,3,-3],'Coventry City':[5,0,9,-11],'Nottingham Forest':[3,3,6,-5],'Ipswich Town':[3,3,7,-9],'Fulham':[2,5,4,-3],'Sunderland':[2,3,7,-11],'Man United':[2,5,7,-12],'Crystal Palace':[2,1,9,-16]};
+const FIX=[['Sat 12 Dec','Crystal Palace',0],['Sat 19 Dec','Arsenal',0],['Sat 26 Dec','Nottingham Forest',1],['Wed 30 Dec','Sunderland',1],['Sat 2 Jan','Brighton',0],['Wed 6 Jan','Newcastle',1],['Sat 16 Jan','Aston Villa',0],['Sat 23 Jan','Liverpool',1],['Sat 30 Jan','Brentford',0],['Sat 6 Feb','Chelsea',1],['Wed 10 Feb','Brighton',1],['Sat 20 Feb','Nottingham Forest',0],['Sat 27 Feb','Arsenal',1],['Wed 3 Mar','Sunderland',0],['Sat 13 Mar','Everton',1],['Sat 20 Mar','Manchester City',0],['Sat 10 Apr','Hull City',1],['Sat 17 Apr','Ipswich Town',0],['Sat 24 Apr','Crystal Palace',1],['Sat 1 May','Coventry City',0],['Sat 8 May','Bournemouth',0],['Sat 15 May','Leeds',1],['Sun 23 May','Tottenham',0],['Sun 30 May','Fulham',1]];
 const FORM={'4-2-3-1':[['GK',50,90],['LB',14,70],['CB',37,74],['CB',63,74],['RB',86,70],['CM',34,56],['CM',66,56],['LW',16,35],['AM',50,38],['RW',84,35],['ST',50,15]],
 '4-3-3':[['GK',50,90],['LB',14,70],['CB',37,74],['CB',63,74],['RB',86,70],['CM',26,50],['CM',50,54],['CM',74,50],['LW',16,24],['ST',50,17],['RW',84,24]],
 '4-4-2':[['GK',50,90],['LB',14,70],['CB',37,74],['CB',63,74],['RB',86,70],['LW',13,46],['CM',37,50],['CM',63,50],['RW',87,46],['ST',37,20],['ST',63,20]],
@@ -266,7 +266,7 @@ return 18}
 const effR=(p,slot)=>p.r-posPen(p,slot)+(p.fit-90)*.22+(U.mo-50)/12;
 function muNew(){U={pl:SQUAD.map(([n,pos,r],i)=>({id:i,n,pos,r,fit:88+Math.floor(Math.random()*10),inj:0,g:0,app:0})),form:'4-2-3-1',ment:'bal',press:'mid',xi:[],rd:0,mo:40,bo:50,tab:JSON.parse(JSON.stringify(TAB0)),last:null,best:null,sent:false,rank:null,ev:shuffle(MU_EV).slice(0,3),pend:null,over:null,view:'match',log:[]};U.pl.forEach(p=>{if(START_INJ[p.n]){p.inj=START_INJ[p.n];p.fit=85}});U.pl.forEach(p=>{p.roles=ROLES[p.n]||DEFROLE[p.pos]});muAuto();muDraw()}
 const START_INJ={'Manuel Ugarte':25,'Benjamin Šeško':5,'Carlos Baleba':7};
-const injTxt=p=>p.inj>=25-U.rd?'out for the season':`out ${p.inj} game${p.inj>1?'s':''}`;
+const injTxt=p=>p.inj>=24-U.rd?'out for the season':`out ${p.inj} game${p.inj>1?'s':''}`;
 function muAuto(){const slots=FORM[U.form],av=U.pl.filter(p=>!p.inj);
 const val=(p,r)=>effR(p,r)-(posPen(p,r)>0?8+posPen(p,r):0);
 const nat=r=>av.filter(p=>posPen(p,r)===0).length;
@@ -282,7 +282,7 @@ function muStrength(){const slots=FORM[U.form];let a=0,aw=0,d=0,dw=0;
 slots.forEach(([r],i)=>{const p=U.pl[U.xi[i]];const v=p?effR(p,r):40;const W={GK:[0,1.6],DF:[.25,1],MF:[.7,.6],FW:[1,.15]}[RG[r]];a+=v*W[0];aw+=W[0];d+=v*W[1];dw+=W[1]});return[a/aw,d/dw]}
 function teamPts(t){const[w,d,l,gd]=U.tab[t];return{w,d,l,gd,p:w+d+l,pts:w*3+d}}
 function table(){return Object.keys(U.tab).map(t=>Object.assign({t},teamPts(t))).sort((x,y)=>y.pts-x.pts||y.gd-x.gd||x.t.localeCompare(y.t))}
-function simOthers(opp){const left=25-U.rd;for(const t in U.tab){if(t==='Man United'||t===opp)continue;const tp=teamPts(t);let n=Math.ceil((38-tp.p)/(left+1));if(t===opp)n--;
+function simOthers(opp){const left=24-U.rd;for(const t in U.tab){if(t==='Man United'||t===opp)continue;const tp=teamPts(t);let n=Math.ceil((38-tp.p)/(left+1));if(t===opp)n--;
 for(let k=0;k<n;k++){const r=(OPP[t]||78)-8,x=(r-74)/10,pw=Math.min(.75,Math.max(.12,.37+.17*x)),pd=.26,u=Math.random(),T=U.tab[t];
 if(u<pw){T[0]++;T[3]+=1+Math.floor(Math.random()*2)}else if(u<pw+pd)T[1]++;else{T[2]++;T[3]-=1+Math.floor(Math.random()*2)}}}}
 function scorer(){const c=[];FORM[U.form].forEach(([r],i)=>{const p=U.pl[U.xi[i]];if(p)for(let k=0;k<({GK:0,DF:1,MF:3,FW:6}[RG[r]]);k++)c.push(p)});return rnd(c)}
@@ -302,7 +302,7 @@ const pos=table().findIndex(x=>x.t==='Man United')+1;
 U.bo=cl(U.bo+(r==='W'?6:r==='D'?1:-3)-(pos>=18&&U.rd>=10?1:0));
 if(r==='W'&&(!U.best||a-b>U.best.a-U.best.b||(a-b===U.best.a-U.best.b&&a>U.best.a)))U.best={a,b,nm,home};
 U.rd++;U.last={nm,home,a,b,r,goals,inj,subs:[]};U.log.unshift(`${r} ${home?'United '+a+'–'+b+' '+nm:nm+' '+b+'–'+a+' United'}`);
-if(U.rd===25)U.over=table().findIndex(x=>x.t==='Man United')<17?'safe':'down';else if(U.bo<=0)U.over='sacked';else if(U.rd===21&&table().find(x=>x.t==='Man United').pts<30)U.over='sackedGW';
+if(U.rd===24)U.over=table().findIndex(x=>x.t==='Man United')<17?'safe':'down';else if(U.bo<=0)U.over='sacked';else if(U.rd===20&&table().find(x=>x.t==='Man United').pts<30)U.over='sackedGW';
 else if(U.rd%4===2&&U.ev.length)U.pend=U.ev.pop();
 if(U.over&&typeof gtag==='function')gtag('event','season_end',{outcome:U.over,points:table().find(x=>x.t==='Man United').pts});
 {const slots=FORM[U.form];U.xi.forEach((id,i)=>{if(id!=null&&U.pl[id].inj){const s=slots[i][0];let best=null,bv=-1e9;for(const p of U.pl){if(p.inj||U.xi.includes(p.id))continue;const v=effR(p,s)-(posPen(p,s)>0?8+posPen(p,s):0);if(v>bv){bv=v;best=p}}U.xi[i]=best?best.id:null;if(best)U.last.subs.push(short(U.pl[id].n)+' → '+short(best.n))}})}
@@ -330,7 +330,7 @@ $('muShL').innerHTML=`<p class="pk-note">Match rating is the player's quality fo
 $('muShL').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const id=+b.dataset.p;if(id<0)U.xi[i]=null;else U.xi[i]=id;$('muSheet').classList.remove('on');muDraw()});
 $('muSheet').classList.add('on')}
 $('muShX').onclick=()=>$('muSheet').classList.remove('on');$('muSheet').onclick=e=>{if(e.target.id==='muSheet')$('muSheet').classList.remove('on')};
-function muDraw(){const tb=table(),pos=tb.findIndex(x=>x.t==='Man United')+1,me=tb[pos-1],left=25-U.rd,safe=tb[16].pts;
+function muDraw(){const tb=table(),pos=tb.findIndex(x=>x.t==='Man United')+1,me=tb[pos-1],left=24-U.rd,safe=tb[16].pts;
 let h=(PROFILE?`<p class="mgr">Manager: <b>${esc(PROFILE.name)}</b>${PROFILE.country?' · '+esc(PROFILE.country):''} <button id="mgrEdit" class="linkbtn">Edit</button><span class="att">${Math.max(0,attLeft())} of ${3+att().bonus} attempts left today</span></p>`:'')+`<div class="mu-top"><div><b>${me.pts}</b><small>points</small></div><div><b class="${pos>=18?'mu-red':''}">${pos}${['th','st','nd','rd'][pos%10<4&&Math.floor(pos/10)!==1?pos%10:0]}</b><small>in the table</small></div><div><b>${left}</b><small>games left</small></div><div><b style="color:var(--y)">${Math.max(0,safe-me.pts+(pos>17?1:0))}</b><small>${pos>17?'points to safety':'points above 18th'}</small></div></div>`;
 if(pos<=17)h=h.replace(/<b style="color:var\(--y\)">\d+<\/b>/,`<b style="color:var(--y)">${me.pts-tb[17].pts}</b>`);
 const meters=[['Morale',U.mo],['Board confidence',U.bo]].map(([k,v])=>`<div class="meter"><small>${k} · ${Math.round(v)}</small><div><i style="width:${v}%;background:${v<25?'var(--r)':v<50?'var(--y)':'var(--w)'}"></i></div></div>`).join('');
@@ -349,7 +349,7 @@ h+=`
 <p class="chip" style="justify-content:center;width:100%">Tap a player to swap them. Numbers include fitness and morale.</p>
 <div class="pitch"><i class="cc"></i>${FORM[U.form].map(([s,x,y],i)=>{const p=U.pl[U.xi[i]];return`<button class="tok ${s==='GK'?'gk':''} ${p?'':'empty'} ${p&&posPen(p,s)>=5?'bad':''}" style="left:${x}%;top:${y}%" data-s="${i}" aria-label="${RN[s]}"><span class="s">${p?Math.round(effR(p,s)):'+'}</span><em>${p?esc(short(p.n)):s}</em></button>`}).join('')}<select class="fsel" aria-label="Formation">${Object.keys(FORM).map(f=>`<option ${U.form===f?'selected':''}>${f}</option>`).join('')}</select></div>
 <p class="issue">Facing an issue? Let <a href="https://x.com/falsewinger" target="_blank" rel="noopener">@falsewinger</a> know.</p>
-<div class="fx"><div><small class="chip">Game ${U.rd+1} of 25 · ${d} · ${home?'Old Trafford':'Away'}</small><h2 class="h3">${home?'United vs '+esc(nm):esc(nm)+' vs United'}</h2></div><small class="chip">Opponent ${Math.round(OPP[nm])} · your attack ${Math.round(att)} · defence ${Math.round(def)}</small></div>
+<div class="fx"><div><small class="chip">Game ${U.rd+1} of 24 · ${d} · ${home?'Old Trafford':'Away'}</small><h2 class="h3">${home?'United vs '+esc(nm):esc(nm)+' vs United'}</h2></div><small class="chip">Opponent ${Math.round(OPP[nm])} · your attack ${Math.round(att)} · defence ${Math.round(def)}</small></div>
 <div class="ctl"><div><div class="lbl">Mentality</div><div class="seg">${Object.entries(MENT).map(([k,v])=>`<button data-m="${k}" aria-pressed="${U.ment===k}">${v[0]}</button>`).join('')}</div></div>
 <div><div class="lbl">Pressing <small>(higher press tires players more)</small></div><div class="seg">${Object.entries(PRESS).map(([k,v])=>`<button data-pr="${k}" aria-pressed="${U.press===k}">${v[0]}</button>`).join('')}</div></div>
 <div class="row"><button id="muAuto">Auto-pick best XI</button><button class="pri" id="muKO" style="flex:1">Kick off</button></div>
